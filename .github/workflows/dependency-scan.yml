@@ -14,7 +14,7 @@ jobs:
     name: OWASP Dependency Check
     runs-on: ubuntu-latest
     env:
-      DC_DATA_DIR: ~/.m2/repository/org/owasp/dependency-check-data
+      DC_DATA_DIR: ${{ github.workspace }}/target/dependency-check-data
     permissions:
       contents: read
       security-events: write
@@ -44,20 +44,17 @@ jobs:
         run: |
           set -euo pipefail
 
-          run_scan() {
-            mvn -B -DskipTests \
-              org.owasp:dependency-check-maven:12.2.1:check \
-              -DdataDirectory="${DC_DATA_DIR}" \
-              -Dformats=HTML,JSON,SARIF \
-              -DfailBuildOnCVSS=11 \
-              -DnvdApiKey="${NVD_API_KEY}"
-          }
-
-          if ! run_scan; then
-            echo "Dependency-Check failed on cached data. Clearing ${DC_DATA_DIR} and retrying once..."
-            rm -rf "${DC_DATA_DIR}"
-            run_scan
+          if [[ -z "${NVD_API_KEY:-}" ]]; then
+            echo "::error::NVD_API_KEY is missing. Add it as a GitHub Actions repository secret before running Dependency-Check."
+            exit 1
           fi
+
+          mvn -B -DskipTests \
+            org.owasp:dependency-check-maven:12.2.1:check \
+            -DdataDirectory="${DC_DATA_DIR}" \
+            -Dformats=HTML,JSON,SARIF \
+            -DfailBuildOnCVSS=11 \
+            -DnvdApiKey="${NVD_API_KEY}"
 
       - name: Upload dependency reports
         uses: actions/upload-artifact@v4
