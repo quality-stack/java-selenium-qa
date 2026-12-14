@@ -80,7 +80,7 @@ public final class FrameworkConfig
         try {
             return Long.parseLong(value);
         } catch (NumberFormatException exception) {
-            throw new IllegalArgumentException("Configuration '" + key + "' must be a whole number", exception);
+            throw new IllegalArgumentException("Configuration '" + key + "' must be a whole number");
         }
     }
 
@@ -111,12 +111,14 @@ public final class FrameworkConfig
                 && !"edge".equals(normalizedBrowser)
                 && !"firefox".equals(normalizedBrowser)
                 && !"ie".equals(normalizedBrowser)) {
-            throw new IllegalArgumentException("Unsupported browser configured: " + normalizedBrowser);
+            throw new IllegalArgumentException(
+                    "Unsupported browser configured; supported values are chrome, edge, firefox, and ie");
         }
         if (!"normal".equals(normalizedSession)
                 && !"incognito".equals(normalizedSession)
                 && !"headless".equals(normalizedSession)) {
-            throw new IllegalArgumentException("Unsupported browser session configured: " + normalizedSession);
+            throw new IllegalArgumentException(
+                    "Unsupported browser session configured; supported values are normal, incognito, and headless");
         }
 
         validatePositiveTimeout("timeouts.pageLoad.seconds", 20L);
@@ -152,7 +154,7 @@ public final class FrameworkConfig
                         "Configuration 'app.url' must be an absolute HTTP(S) URL without embedded credentials");
             }
         } catch (URISyntaxException exception) {
-            throw new IllegalArgumentException("Configuration 'app.url' is not a valid URL", exception);
+            throw new IllegalArgumentException("Configuration 'app.url' must be a valid absolute HTTP(S) URL");
         }
     }
 

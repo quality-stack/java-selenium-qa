@@ -58,7 +58,7 @@ public class BaseLibrary
             throw exception;
         } catch (java.net.URISyntaxException exception) {
             closeDriverAfterSetupFailure(exception);
-            throw new IllegalArgumentException("Configuration 'app.url' is not a valid URL", exception);
+            throw new IllegalArgumentException("Configuration 'app.url' must be a valid absolute HTTP(S) URL");
         }
     }
 
