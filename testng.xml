@@ -19,6 +19,7 @@
       <class name="com.rideroundtrip.generic.ExcelUtilityTest"/>
       <class name="com.rideroundtrip.generic.ReportingHardeningTest"/>
       <class name="com.rideroundtrip.generic.FrameworkConfigValidationTest"/>
+      <class name="com.rideroundtrip.generic.TestNGListenerReliabilityTest"/>
     </classes>
   </test>
 </suite>
