@@ -59,7 +59,7 @@ public class BuildExecutionSummary
     }
 
     /** Combines results from independent TestNG suites without losing any suite's failures. */
-    static BuildExecutionSummary combine(BuildExecutionSummary first, BuildExecutionSummary second)
+    public static BuildExecutionSummary combine(BuildExecutionSummary first, BuildExecutionSummary second)
     {
         if (first == null) {
             return second;

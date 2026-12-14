@@ -94,7 +94,7 @@ public class BuildReportMailer
     /**
      * Reconstructs the build summary from the properties file written by the listener.
      */
-    static BuildExecutionSummary readSummary(File summaryFile)
+    public static BuildExecutionSummary readSummary(File summaryFile)
     {
         Properties properties = new Properties();
         try (InputStream inputStream = Files.newInputStream(summaryFile.toPath())) {
