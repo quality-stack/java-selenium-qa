@@ -1,13 +1,13 @@
 package com.rideroundtrip.generic;
 
 /**
- * Immutable summary of one test execution used for email and post-build reporting.
+ * Immutable aggregate of one or more TestNG suites used for email and build enforcement.
  */
 public class BuildExecutionSummary
 {
-    /** Name of the executed suite. */
+    /** Names of the TestNG suites included in this summary. */
     private final String suiteName;
-    /** Name of the executed TestNG test block. */
+    /** Names of the TestNG test blocks included in this summary. */
     private final String testName;
     /** Suite start timestamp in epoch milliseconds. */
     private final long startTime;
@@ -35,6 +35,19 @@ public class BuildExecutionSummary
             int failedCount,
             int skippedCount)
     {
+        if (passedCount < 0 || failedCount < 0 || skippedCount < 0) {
+            throw new IllegalArgumentException("Execution summary counts cannot be negative");
+        }
+        int calculatedTotal;
+        try {
+            calculatedTotal = Math.addExact(Math.addExact(passedCount, failedCount), skippedCount);
+        } catch (ArithmeticException exception) {
+            throw new IllegalArgumentException("Execution summary counts exceed the supported range");
+        }
+        if (totalCount != calculatedTotal) {
+            throw new IllegalArgumentException("Execution summary total must equal passed, failed, and skipped counts");
+        }
+
         this.suiteName = suiteName;
         this.testName = testName;
         this.startTime = startTime;
@@ -43,6 +56,53 @@ public class BuildExecutionSummary
         this.passedCount = passedCount;
         this.failedCount = failedCount;
         this.skippedCount = skippedCount;
+    }
+
+    /** Combines results from independent TestNG suites without losing any suite's failures. */
+    static BuildExecutionSummary combine(BuildExecutionSummary first, BuildExecutionSummary second)
+    {
+        if (first == null) {
+            return second;
+        }
+        if (second == null) {
+            return first;
+        }
+
+        int passed = addCounts(first.passedCount, second.passedCount);
+        int failed = addCounts(first.failedCount, second.failedCount);
+        int skipped = addCounts(first.skippedCount, second.skippedCount);
+        int total = addCounts(first.totalCount, second.totalCount);
+        return new BuildExecutionSummary(
+                combineNames(first.suiteName, second.suiteName),
+                combineNames(first.testName, second.testName),
+                Math.min(first.startTime, second.startTime),
+                Math.max(first.endTime, second.endTime),
+                total,
+                passed,
+                failed,
+                skipped);
+    }
+
+    /** Adds nonnegative result counts while failing clearly instead of wrapping on overflow. */
+    private static int addCounts(int first, int second)
+    {
+        try {
+            return Math.addExact(first, second);
+        } catch (ArithmeticException exception) {
+            throw new IllegalArgumentException("Combined execution summary counts exceed the supported range");
+        }
+    }
+
+    /** Joins labels from separate suites without introducing empty values. */
+    private static String combineNames(String first, String second)
+    {
+        if (first == null || first.isEmpty()) {
+            return second == null ? "" : second;
+        }
+        if (second == null || second.isEmpty()) {
+            return first;
+        }
+        return first + ", " + second;
     }
 
     /**

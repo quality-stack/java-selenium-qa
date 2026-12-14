@@ -15,6 +15,7 @@ import org.openqa.selenium.TakesScreenshot;
 import org.openqa.selenium.WebDriver;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.testng.IExecutionListener;
 import org.testng.IResultMap;
 import org.testng.ISuite;
 import org.testng.ISuiteListener;
@@ -27,12 +28,37 @@ import org.testng.Reporter;
 import io.qameta.allure.Allure;
 
 /** TestNG listener for execution logging, failure screenshots, and suite-level summaries. */
-public class TestNGListener implements ITestListener, ISuiteListener
+public class TestNGListener implements ITestListener, ISuiteListener, IExecutionListener
 {
     /** Emits suite and screenshot events for debugging. */
     private static final Logger LOGGER = LoggerFactory.getLogger(TestNGListener.class);
+    /** Serializes read/merge/write operations for suites finishing in parallel. */
+    private static final Object SUMMARY_LOCK = new Object();
     /** Records start times independently for concurrently running suites. */
     private final Map<ISuite, Long> suiteStartTimes = new ConcurrentHashMap<ISuite, Long>();
+
+    /** Clears a previous run's summary before any suite can begin writing results. */
+    @Override
+    public void onExecutionStart()
+    {
+        synchronized (SUMMARY_LOCK) {
+            File summaryFile = summaryFile();
+            File temporaryFile = temporarySummaryFile();
+            try {
+                Files.deleteIfExists(temporaryFile.toPath());
+                Files.deleteIfExists(summaryFile.toPath());
+            } catch (IOException exception) {
+                throw new IllegalStateException("Unable to initialize the execution summary", exception);
+            }
+        }
+    }
+
+    /** No post-processing is needed after all suite callbacks have persisted their summaries. */
+    @Override
+    public void onExecutionFinish()
+    {
+        LOGGER.debug("TestNG execution finished");
+    }
 
     /** Records the start time of a TestNG suite. */
     @Override
@@ -47,52 +73,74 @@ public class TestNGListener implements ITestListener, ISuiteListener
     @Override
     public void onFinish(ISuite suite)
     {
-        int passed = 0;
-        int failed = 0;
-        int skipped = 0;
-        int failedWithinSuccessPercentage = 0;
-        StringBuilder testNames = new StringBuilder();
-
-        for (ISuiteResult suiteResult : suite.getResults().values()) {
-            ITestContext context = suiteResult.getTestContext();
-            passed += resultCount(context.getPassedTests());
-            failed += resultCount(context.getFailedTests());
-            skipped += resultCount(context.getSkippedTests());
-            failedWithinSuccessPercentage += resultCount(context.getFailedButWithinSuccessPercentageTests());
-            if (testNames.length() > 0) {
-                testNames.append(", ");
-            }
-            testNames.append(context.getName());
-            logContextResults(context);
-        }
-
-        failed += failedWithinSuccessPercentage;
-        long startTime = suiteStartTimes.containsKey(suite)
-                ? suiteStartTimes.remove(suite).longValue()
-                : System.currentTimeMillis();
+        Long recordedStartTime = suiteStartTimes.remove(suite);
+        long startTime = recordedStartTime == null ? System.currentTimeMillis() : recordedStartTime.longValue();
         long endTime = System.currentTimeMillis();
-        int total = passed + failed + skipped;
+        BuildExecutionSummary summary = summarizeSuite(suite, startTime, endTime);
 
         LOGGER.info(
                 "Suite finished: {} passed={} failed={} skipped={} total={}",
                 suite.getName(),
-                Integer.valueOf(passed),
-                Integer.valueOf(failed),
-                Integer.valueOf(skipped),
-                Integer.valueOf(total));
+                Integer.valueOf(summary.getPassedCount()),
+                Integer.valueOf(summary.getFailedCount()),
+                Integer.valueOf(summary.getSkippedCount()),
+                Integer.valueOf(summary.getTotalCount()));
         Reporter.log("Suite execution ended at " + new Date(endTime), true);
-        writeExecutionSummary(suite.getName(), testNames.toString(), startTime, endTime, total, passed, failed, skipped);
+        try {
+            writeExecutionSummary(summaryFile(), summary);
+        } catch (IOException exception) {
+            LOGGER.error("Unable to persist the aggregated execution summary", exception);
+            throw new IllegalStateException("Unable to persist the aggregated execution summary");
+        }
+    }
+
+    /** Aggregates final TestNG result maps across every test context in a suite. */
+    static BuildExecutionSummary summarizeSuite(ISuite suite, long startTime, long endTime)
+    {
+        int passed = 0;
+        int failed = 0;
+        int skipped = 0;
+        StringBuilder testNames = new StringBuilder();
+
+        for (ISuiteResult suiteResult : suite.getResults().values()) {
+            ITestContext context = suiteResult.getTestContext();
+            passed = addResultCounts(passed, resultCount(context.getPassedTests()));
+            failed = addResultCounts(failed, resultCount(context.getFailedTests()));
+            failed = addResultCounts(failed, resultCount(context.getFailedButWithinSuccessPercentageTests()));
+            skipped = addResultCounts(skipped, resultCount(context.getSkippedTests()));
+            if (testNames.length() > 0) {
+                testNames.append(", ");
+            }
+            testNames.append(context.getName());
+        }
+
+        int total = addResultCounts(addResultCounts(passed, failed), skipped);
+        return new BuildExecutionSummary(
+                suite.getName(), testNames.toString(), startTime, endTime, total, passed, failed, skipped);
+    }
+
+    /** Adds TestNG map sizes while rejecting impossible count overflow. */
+    private static int addResultCounts(int first, int second)
+    {
+        try {
+            return Math.addExact(first, second);
+        } catch (ArithmeticException exception) {
+            throw new IllegalStateException("TestNG result count exceeds the supported range");
+        }
     }
 
     /** Logs the final result counts for a TestNG test context. */
     @Override
     public void onFinish(ITestContext context)
     {
+        int failed = addResultCounts(
+                resultCount(context.getFailedTests()),
+                resultCount(context.getFailedButWithinSuccessPercentageTests()));
         LOGGER.info(
                 "Test context finished: {} passed={} failed={} skipped={}",
                 context.getName(),
                 Integer.valueOf(resultCount(context.getPassedTests())),
-                Integer.valueOf(resultCount(context.getFailedTests())),
+                Integer.valueOf(failed),
                 Integer.valueOf(resultCount(context.getSkippedTests())));
     }
 
@@ -125,7 +173,7 @@ public class TestNGListener implements ITestListener, ISuiteListener
     {
         LOGGER.error("Test failed: {}", result.getName(), result.getThrowable());
         Reporter.log(result.getName() + " script failed", true);
-        attachFailureScreenshot(result);
+        attachFailureScreenshot(result, BaseLibrary.getDriver());
     }
 
     /** Records a skipped test result. */
@@ -144,19 +192,18 @@ public class TestNGListener implements ITestListener, ISuiteListener
     }
 
     /** Captures a uniquely named screenshot and adds it to the active Allure test. */
-    private void attachFailureScreenshot(ITestResult result)
+    void attachFailureScreenshot(ITestResult result, WebDriver driver)
     {
-        WebDriver driver = BaseLibrary.getDriver();
-        if (!(driver instanceof TakesScreenshot)) {
-            LOGGER.debug("Skipping screenshot capture because the active driver does not support screenshots");
-            return;
-        }
-
-        String screenshotName = screenshotName(result);
         try {
+            if (!(driver instanceof TakesScreenshot)) {
+                LOGGER.debug("Skipping screenshot capture because the active driver does not support screenshots");
+                return;
+            }
+
+            String screenshotName = screenshotName(result);
+            File source = ((TakesScreenshot) driver).getScreenshotAs(OutputType.FILE);
             File screenshotDirectory = new File("./screenshots");
             Files.createDirectories(screenshotDirectory.toPath());
-            File source = ((TakesScreenshot) driver).getScreenshotAs(OutputType.FILE);
             File destination = new File(screenshotDirectory, screenshotName + ".png");
             Files.copy(source.toPath(), destination.toPath(), StandardCopyOption.REPLACE_EXISTING);
             try (InputStream screenshotStream = Files.newInputStream(destination.toPath())) {
@@ -164,9 +211,35 @@ public class TestNGListener implements ITestListener, ISuiteListener
             }
             LOGGER.info("Stored failure screenshot as {}", destination.getName());
             Reporter.log("Failure screenshot captured", true);
-        } catch (Exception exception) {
-            LOGGER.warn("Unable to capture or attach a screenshot for test {}", result.getName(), exception);
+        } catch (Throwable screenshotFailure) {
+            rethrowFatalFailure(screenshotFailure);
+            reportScreenshotFailure(screenshotFailure);
+        }
+    }
+
+    /** Reports screenshot problems without allowing diagnostics to replace the original test failure. */
+    private void reportScreenshotFailure(Throwable screenshotFailure)
+    {
+        try {
+            LOGGER.warn("Failure screenshot capture failed ({})", screenshotFailure.getClass().getSimpleName());
+        } catch (Throwable loggingFailure) {
+            rethrowFatalFailure(loggingFailure);
+            // Logging is best-effort here too; preserving the original test result is more important.
+        }
+
+        try {
             Reporter.log("Failure screenshot could not be captured", true);
+        } catch (Throwable reportingFailure) {
+            rethrowFatalFailure(reportingFailure);
+            // A reporting failure must not obscure the already-recorded test failure.
+        }
+    }
+
+    /** Rethrows process-fatal failures while allowing ordinary screenshot errors to be ignored. */
+    private void rethrowFatalFailure(Throwable failure)
+    {
+        if (failure instanceof VirtualMachineError || "java.lang.ThreadDeath".equals(failure.getClass().getName())) {
+            throw (Error) failure;
         }
     }
 
@@ -180,49 +253,31 @@ public class TestNGListener implements ITestListener, ISuiteListener
     }
 
     /** Returns the number of final results held by a TestNG result map. */
-    private int resultCount(IResultMap resultMap)
+    private static int resultCount(IResultMap resultMap)
     {
         return resultMap == null ? 0 : resultMap.getAllResults().size();
     }
 
-    /** Emits context counts to both the logger and TestNG's report output. */
-    private void logContextResults(ITestContext context)
-    {
-        int passed = resultCount(context.getPassedTests());
-        int failed = resultCount(context.getFailedTests())
-                + resultCount(context.getFailedButWithinSuccessPercentageTests());
-        int skipped = resultCount(context.getSkippedTests());
-        Reporter.log(
-                "Context " + context.getName() + ": passed=" + passed + ", failed=" + failed + ", skipped=" + skipped,
-                true);
-    }
-
     /** Writes the aggregated suite summary atomically for the post-test mailer and build guard. */
-    private void writeExecutionSummary(
-            String suiteName,
-            String testNames,
-            long startTime,
-            long endTime,
-            int total,
-            int passed,
-            int failed,
-            int skipped)
+    static void writeExecutionSummary(File summaryFile, BuildExecutionSummary currentSummary) throws IOException
     {
-        File targetDirectory = new File("./target");
-        File temporaryFile = new File(targetDirectory, "email-summary.properties.tmp");
-        File summaryFile = new File(targetDirectory, "email-summary.properties");
+        synchronized (SUMMARY_LOCK) {
+            BuildExecutionSummary existingSummary = summaryFile.exists()
+                    ? BuildReportMailer.readSummary(summaryFile)
+                    : null;
+            BuildExecutionSummary combinedSummary = BuildExecutionSummary.combine(existingSummary, currentSummary);
+            File targetDirectory = summaryFile.getAbsoluteFile().getParentFile();
+            File temporaryFile = new File(targetDirectory, summaryFile.getName() + ".tmp");
+            Properties summary = new Properties();
+            summary.setProperty("suite.name", combinedSummary.getSuiteName());
+            summary.setProperty("test.name", combinedSummary.getTestName());
+            summary.setProperty("start.time", Long.toString(combinedSummary.getStartTime()));
+            summary.setProperty("end.time", Long.toString(combinedSummary.getEndTime()));
+            summary.setProperty("total.count", Integer.toString(combinedSummary.getTotalCount()));
+            summary.setProperty("passed.count", Integer.toString(combinedSummary.getPassedCount()));
+            summary.setProperty("failed.count", Integer.toString(combinedSummary.getFailedCount()));
+            summary.setProperty("skipped.count", Integer.toString(combinedSummary.getSkippedCount()));
 
-        Properties summary = new Properties();
-        summary.setProperty("suite.name", suiteName);
-        summary.setProperty("test.name", testNames);
-        summary.setProperty("start.time", Long.toString(startTime));
-        summary.setProperty("end.time", Long.toString(endTime));
-        summary.setProperty("total.count", Integer.toString(total));
-        summary.setProperty("passed.count", Integer.toString(passed));
-        summary.setProperty("failed.count", Integer.toString(failed));
-        summary.setProperty("skipped.count", Integer.toString(skipped));
-
-        try {
             Files.createDirectories(targetDirectory.toPath());
             try (java.io.OutputStream outputStream = Files.newOutputStream(temporaryFile.toPath())) {
                 summary.store(outputStream, "Execution summary");
@@ -236,9 +291,19 @@ public class TestNGListener implements ITestListener, ISuiteListener
             } catch (java.nio.file.AtomicMoveNotSupportedException exception) {
                 Files.move(temporaryFile.toPath(), summaryFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
             }
-            LOGGER.debug("Wrote suite execution summary to {}", summaryFile.getAbsolutePath());
-        } catch (IOException exception) {
-            LOGGER.error("Unable to write suite execution summary", exception);
+            LOGGER.debug("Updated aggregated execution summary for {} suite(s)", combinedSummary.getSuiteName());
         }
+    }
+
+    /** Returns the stable summary path consumed by the report mailer and build guard. */
+    private static File summaryFile()
+    {
+        return new File("./target/email-summary.properties");
+    }
+
+    /** Returns the temporary summary path removed before a new TestNG execution. */
+    private static File temporarySummaryFile()
+    {
+        return new File("./target/email-summary.properties.tmp");
     }
 }
