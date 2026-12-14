@@ -1,5 +1,6 @@
 package com.rideroundtrip.generic;
 
+import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
 import io.github.bonigarcia.wdm.WebDriverManager;
@@ -9,6 +10,7 @@ import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.edge.EdgeDriver;
 import org.openqa.selenium.firefox.FirefoxDriver;
+import org.openqa.selenium.firefox.FirefoxOptions;
 import org.openqa.selenium.ie.InternetExplorerDriver;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -33,52 +35,78 @@ public class browserFactory
     public static WebDriver openBrowser(String browser, String session)
     {
         FrameworkConfig config = FrameworkConfig.getInstance();
-        String normalizedBrowser = browser == null ? "chrome" : browser.trim().toLowerCase();
-        String normalizedSession = session == null ? "normal" : session.trim().toLowerCase();
+        String normalizedBrowser = browser == null ? "chrome" : browser.trim().toLowerCase(Locale.ROOT);
+        String normalizedSession = session == null ? "normal" : session.trim().toLowerCase(Locale.ROOT);
+        boolean headless = "headless".equals(normalizedSession) || config.getBoolean("browser.headless", false);
+        boolean incognito = "incognito".equals(normalizedSession);
+        config.validateRuntimeConfiguration(normalizedBrowser, normalizedSession, "");
 
-        WebDriver driver;
-
-        switch (normalizedBrowser) {
-            case "edge":
-                configureDriverBinary("webdriver.edge.driver", "driver.edge.path", "edge");
-                driver = new EdgeDriver();
-                LOGGER.info("Edge launched");
-                Reporter.log("Edge launched", true);
-                break;
-            case "firefox":
-                configureDriverBinary("webdriver.gecko.driver", "driver.firefox.path", "firefox");
-                driver = new FirefoxDriver();
-                LOGGER.info("Firefox launched");
-                Reporter.log("Firefox launched", true);
-                break;
-            case "ie":
-                configureDriverBinary("webdriver.ie.driver", "driver.ie.path", "ie");
-                driver = new InternetExplorerDriver();
-                LOGGER.info("Internet Explorer launched");
-                Reporter.log("Internet Explorer launched", true);
-                break;
-            case "chrome":
-            default:
-                configureDriverBinary("webdriver.chrome.driver", "driver.chrome.path", "chrome");
-                ChromeOptions options = new ChromeOptions();
-                if ("incognito".equals(normalizedSession)) {
-                    options.addArguments("--incognito");
-                }
-                if ("headless".equals(normalizedSession) || "true".equalsIgnoreCase(config.get("browser.headless"))) {
-                    options.addArguments("--headless");
-                    options.addArguments("--disable-gpu");
-                }
-                options.addArguments("--start-maximized");
-                driver = new ChromeDriver(options);
-                LOGGER.info("Chrome launched");
-                Reporter.log("Chrome launched", true);
-                break;
+        if ((headless || incognito) && "ie".equals(normalizedBrowser)) {
+            throw new IllegalArgumentException("Headless and incognito sessions are not supported for Internet Explorer");
+        }
+        if ((headless || incognito) && "edge".equals(normalizedBrowser)) {
+            throw new IllegalArgumentException("Headless and incognito sessions are not supported for Edge");
         }
 
-        driver.manage().deleteAllCookies();
-        driver.manage().timeouts().pageLoadTimeout(config.getLong("timeouts.pageLoad.seconds", 20), TimeUnit.SECONDS);
-        driver.manage().timeouts().setScriptTimeout(config.getLong("timeouts.script.seconds", 60), TimeUnit.SECONDS);
-        return driver;
+        WebDriver driver = null;
+
+        try {
+            switch (normalizedBrowser) {
+                case "edge":
+                    configureDriverBinary("webdriver.edge.driver", "driver.edge.path", "edge");
+                    driver = new EdgeDriver();
+                    break;
+                case "firefox":
+                    configureDriverBinary("webdriver.gecko.driver", "driver.firefox.path", "firefox");
+                    FirefoxOptions firefoxOptions = new FirefoxOptions();
+                    if (incognito) {
+                        firefoxOptions.addArguments("-private");
+                    }
+                    if (headless) {
+                        firefoxOptions.addArguments("-headless");
+                    }
+                    driver = new FirefoxDriver(firefoxOptions);
+                    break;
+                case "ie":
+                    configureDriverBinary("webdriver.ie.driver", "driver.ie.path", "ie");
+                    if (!System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("windows")) {
+                        throw new IllegalArgumentException("Internet Explorer is only supported on Windows");
+                    }
+                    driver = new InternetExplorerDriver();
+                    break;
+                case "chrome":
+                    configureDriverBinary("webdriver.chrome.driver", "driver.chrome.path", "chrome");
+                    ChromeOptions chromeOptions = new ChromeOptions();
+                    if (incognito) {
+                        chromeOptions.addArguments("--incognito");
+                    }
+                    if (headless) {
+                        chromeOptions.addArguments("--headless");
+                        chromeOptions.addArguments("--disable-gpu");
+                    }
+                    chromeOptions.addArguments("--start-maximized");
+                    driver = new ChromeDriver(chromeOptions);
+                    break;
+                default:
+                    throw new IllegalArgumentException("Unsupported browser configured: " + normalizedBrowser);
+            }
+
+            driver.manage().deleteAllCookies();
+            driver.manage().timeouts().pageLoadTimeout(config.getLong("timeouts.pageLoad.seconds", 20), TimeUnit.SECONDS);
+            driver.manage().timeouts().setScriptTimeout(config.getLong("timeouts.script.seconds", 60), TimeUnit.SECONDS);
+            LOGGER.info("{} launched with session={}", normalizedBrowser, normalizedSession);
+            Reporter.log(normalizedBrowser + " launched", true);
+            return driver;
+        } catch (RuntimeException | Error exception) {
+            if (driver != null) {
+                try {
+                    driver.quit();
+                } catch (RuntimeException cleanupException) {
+                    exception.addSuppressed(cleanupException);
+                }
+            }
+            throw exception;
+        }
     }
 
     /**
@@ -88,6 +116,10 @@ public class browserFactory
     {
         String configuredDriverPath = FrameworkConfig.getInstance().get(configKey);
         if (!configuredDriverPath.isEmpty()) {
+            java.io.File driverFile = new java.io.File(configuredDriverPath);
+            if (!driverFile.isFile()) {
+                throw new IllegalArgumentException("Configured driver path does not point to a file: " + configKey);
+            }
             System.setProperty(systemPropertyName, configuredDriverPath);
             LOGGER.info("Using configured driver path for {}", browser);
             Reporter.log("Using configured driver path for " + browser, true);
@@ -96,7 +128,10 @@ public class browserFactory
 
         if (FrameworkConfig.getInstance().getBoolean("driver.auto.manage", true)) {
             setupManagedDriver(browser);
+            return;
         }
+        throw new IllegalArgumentException(
+                "No driver path configured for " + browser + " and automatic driver management is disabled");
     }
 
     /**
