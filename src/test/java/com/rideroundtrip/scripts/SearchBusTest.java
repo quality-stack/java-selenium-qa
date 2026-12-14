@@ -4,12 +4,12 @@ import org.testng.annotations.Test;
 
 import com.rideroundtrip.features.SearchRefBusFeature;
 import com.rideroundtrip.generic.FrameworkConfig;
-import com.rideroundtrip.generic.baseLibrary;
+import com.rideroundtrip.generic.BaseLibrary;
 
 /**
  * Exercises the public RedBus search flow using configurable route inputs.
  */
-public class SearchBusTest extends baseLibrary
+public class SearchBusTest extends BaseLibrary
 {
     /**
      * Performs a bus search with the configured origin and destination values.

@@ -5,7 +5,7 @@ import com.rideroundtrip.features.LoginFeature;
 /**
  * Shared base class for tests that require a successful login before performing assertions.
  */
-public abstract class AuthenticatedTest extends baseLibrary
+public abstract class AuthenticatedTest extends BaseLibrary
 {
     /**
      * Signs in with the configured valid user and verifies the expected landing page.

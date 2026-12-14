@@ -19,13 +19,13 @@ import org.testng.Reporter;
 /**
  * Centralizes browser startup so driver provisioning and browser options stay in one place.
  */
-public class browserFactory
+public class BrowserFactory
 {
     /** Emits browser startup and driver-resolution details. */
-    private static final Logger LOGGER = LoggerFactory.getLogger(browserFactory.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(BrowserFactory.class);
 
     /** Prevents utility-style construction. */
-    private browserFactory()
+    private BrowserFactory()
     {
     }
 
