@@ -22,7 +22,7 @@ public class BuildFailureGuard
     }
 
     /** Enforces recorded test failures without depending on SMTP configuration or delivery. */
-    static void enforceBuildResult(File summaryFile)
+    public static void enforceBuildResult(File summaryFile)
     {
         if (!summaryFile.exists()) {
             LOGGER.error("Build summary file is missing; unable to validate final build status");
