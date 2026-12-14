@@ -6,7 +6,7 @@ import org.slf4j.LoggerFactory;
 import org.testng.Assert;
 import org.testng.Reporter;
 
-import io.qualitystack.selenium.framework.data.ValidationOutcome;
+import io.qualitystack.selenium.apps.rideroundtrip.data.ValidationOutcome;
 import io.qualitystack.selenium.apps.rideroundtrip.pages.ScheduledTripsPage;
 import io.qualitystack.selenium.apps.rideroundtrip.pages.SelectPatientPage;
 

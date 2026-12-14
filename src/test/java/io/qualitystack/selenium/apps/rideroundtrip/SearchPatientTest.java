@@ -5,8 +5,8 @@ import org.testng.annotations.Test;
 
 import io.qualitystack.selenium.apps.rideroundtrip.workflows.SelectPatientsFeature;
 import io.qualitystack.selenium.apps.rideroundtrip.workflows.AuthenticatedTest;
-import io.qualitystack.selenium.framework.data.TestDataFactory;
-import io.qualitystack.selenium.framework.data.ValidationOutcome;
+import io.qualitystack.selenium.apps.rideroundtrip.data.TestDataFactory;
+import io.qualitystack.selenium.apps.rideroundtrip.data.ValidationOutcome;
 
 /**
  * Verifies patient search results after authenticating with the configured user.
