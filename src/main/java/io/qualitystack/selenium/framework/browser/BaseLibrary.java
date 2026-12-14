@@ -3,6 +3,8 @@ package io.qualitystack.selenium.framework.browser;
 import java.net.URI;
 import java.util.concurrent.TimeUnit;
 
+import io.qualitystack.selenium.framework.config.FrameworkConfig;
+
 import org.openqa.selenium.WebDriver;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

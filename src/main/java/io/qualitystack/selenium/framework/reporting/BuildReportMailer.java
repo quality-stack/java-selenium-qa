@@ -16,6 +16,8 @@ import java.util.zip.ZipOutputStream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import io.qualitystack.selenium.framework.config.FrameworkConfig;
+
 /**
  * Builds the attachment list for a completed test run and delegates delivery to the email service.
  */

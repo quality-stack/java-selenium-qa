@@ -4,6 +4,8 @@ import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
 
+import io.qualitystack.selenium.framework.pages.BasePage;
+
 /**
  * Page object for the Scheduled Trips landing page and its primary navigation actions.
  */

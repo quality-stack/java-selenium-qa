@@ -28,6 +28,9 @@ import org.testng.ITestResult;
 import org.testng.Reporter;
 
 import io.qameta.allure.Allure;
+import io.qualitystack.selenium.framework.browser.BaseLibrary;
+import io.qualitystack.selenium.framework.reporting.BuildExecutionSummary;
+import io.qualitystack.selenium.framework.reporting.BuildReportMailer;
 
 /** TestNG listener for execution logging, failure screenshots, and suite-level summaries. */
 public class TestNGListener implements ITestListener, ISuiteListener, IExecutionListener

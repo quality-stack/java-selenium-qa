@@ -1,5 +1,7 @@
 package io.qualitystack.selenium.framework.data;
 
+import io.qualitystack.selenium.framework.config.FrameworkConfig;
+
 /**
  * Produces centralized data-provider payloads for the TestNG suites.
  */

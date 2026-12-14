@@ -26,6 +26,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.testng.Reporter;
 
+import io.qualitystack.selenium.framework.config.FrameworkConfig;
+
 /**
  * Sends execution-summary emails and attaches the generated test artifacts.
  */

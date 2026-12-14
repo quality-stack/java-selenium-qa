@@ -5,6 +5,8 @@ import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
 import lombok.Getter;
 
+import io.qualitystack.selenium.framework.pages.BasePage;
+
 /**
  * Page object for the public RedBus search form used by the demo test flow.
  */
