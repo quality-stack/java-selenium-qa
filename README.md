@@ -13,18 +13,38 @@ Reusable Java Selenium/TestNG framework with centralized configuration, Maven-ma
 - Adds Allure reporting with TestNG integration and screenshot attachments on failure.
 - Adds automatic browser-driver management, so local ChromeDriver binaries are not required by default.
 - Routes framework logging through SLF4J and Log4j2 for safer and more consistent diagnostics.
+- Requires JDK 17 to build; compiled classes continue targeting Java 8.
+
+## Source layout
+
+- `io.qualitystack.selenium.framework` contains reusable browser, configuration, data, listener, page, and reporting support.
+- `io.qualitystack.selenium.apps.rideroundtrip` contains the RoundTrip application pages, workflows, and scenario tests.
+- Future application integrations can live in separate packages such as `io.qualitystack.selenium.apps.leap` and `io.qualitystack.selenium.apps.leash`.
+- Framework tests mirror their corresponding framework packages under `src/test/java`.
 
 ## Default execution
 
-The default suite still runs the public RedBus search flow:
+The default suite runs the public RedBus search flow and framework utility tests:
 
 ```bash
 mvn test
 ```
 
+Run the full suite explicitly:
+
+```bash
+mvn -B "-Dsurefire.suiteXmlFile=src/test/resources/suites/testng-suite.xml" test
+```
+
 Allure result files are written to `target/allure-results`.
 
 Local `mvn test` runs do not automatically trigger the CI reporting/email pipeline.
+
+Run only framework utility and reliability tests, without launching the live RedBus flow:
+
+```bash
+mvn -B "-Dsurefire.suiteXmlFile=src/test/resources/suites/testng-framework-suite.xml" test
+```
 
 ## Build quality gates
 

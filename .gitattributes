@@ -13,5 +13,3 @@
 *.jpeg binary
 *.png binary
 *.zip binary
-
-exefiles/chromedriver binary
