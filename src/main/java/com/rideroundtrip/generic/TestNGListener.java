@@ -5,7 +5,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 import java.util.concurrent.ConcurrentHashMap;
@@ -97,26 +99,71 @@ public class TestNGListener implements ITestListener, ISuiteListener, IExecution
     /** Aggregates final TestNG result maps across every test context in a suite. */
     static BuildExecutionSummary summarizeSuite(ISuite suite, long startTime, long endTime)
     {
+        List<TestContextSummary> contexts = new ArrayList<TestContextSummary>();
+
+        for (ISuiteResult suiteResult : suite.getResults().values()) {
+            ITestContext context = suiteResult.getTestContext();
+            contexts.add(new TestContextSummary(
+                    context.getName(),
+                    resultCount(context.getPassedTests()),
+                    resultCount(context.getFailedTests()),
+                    resultCount(context.getFailedButWithinSuccessPercentageTests()),
+                    resultCount(context.getFailedConfigurations()),
+                    resultCount(context.getSkippedTests())));
+        }
+
+        return summarizeContexts(suite.getName(), contexts, startTime, endTime);
+    }
+
+    /** Aggregates context snapshots, including failed setup/teardown configuration methods. */
+    static BuildExecutionSummary summarizeContexts(
+            String suiteName, List<TestContextSummary> contexts, long startTime, long endTime)
+    {
         int passed = 0;
         int failed = 0;
         int skipped = 0;
         StringBuilder testNames = new StringBuilder();
-
-        for (ISuiteResult suiteResult : suite.getResults().values()) {
-            ITestContext context = suiteResult.getTestContext();
-            passed = addResultCounts(passed, resultCount(context.getPassedTests()));
-            failed = addResultCounts(failed, resultCount(context.getFailedTests()));
-            failed = addResultCounts(failed, resultCount(context.getFailedButWithinSuccessPercentageTests()));
-            skipped = addResultCounts(skipped, resultCount(context.getSkippedTests()));
+        for (TestContextSummary context : contexts) {
+            passed = addResultCounts(passed, context.passedCount);
+            failed = addResultCounts(failed, context.failedTestCount);
+            failed = addResultCounts(failed, context.failedWithinPercentageCount);
+            failed = addResultCounts(failed, context.failedConfigurationCount);
+            skipped = addResultCounts(skipped, context.skippedCount);
             if (testNames.length() > 0) {
                 testNames.append(", ");
             }
-            testNames.append(context.getName());
+            testNames.append(context.name);
         }
-
         int total = addResultCounts(addResultCounts(passed, failed), skipped);
         return new BuildExecutionSummary(
-                suite.getName(), testNames.toString(), startTime, endTime, total, passed, failed, skipped);
+                suiteName, testNames.toString(), startTime, endTime, total, passed, failed, skipped);
+    }
+
+    /** Holds the count snapshot for one TestNG test context. */
+    static final class TestContextSummary
+    {
+        private final String name;
+        private final int passedCount;
+        private final int failedTestCount;
+        private final int failedWithinPercentageCount;
+        private final int failedConfigurationCount;
+        private final int skippedCount;
+
+        TestContextSummary(
+                String name,
+                int passedCount,
+                int failedTestCount,
+                int failedWithinPercentageCount,
+                int failedConfigurationCount,
+                int skippedCount)
+        {
+            this.name = name;
+            this.passedCount = passedCount;
+            this.failedTestCount = failedTestCount;
+            this.failedWithinPercentageCount = failedWithinPercentageCount;
+            this.failedConfigurationCount = failedConfigurationCount;
+            this.skippedCount = skippedCount;
+        }
     }
 
     /** Adds TestNG map sizes while rejecting impossible count overflow. */
@@ -136,6 +183,7 @@ public class TestNGListener implements ITestListener, ISuiteListener, IExecution
         int failed = addResultCounts(
                 resultCount(context.getFailedTests()),
                 resultCount(context.getFailedButWithinSuccessPercentageTests()));
+        failed = addResultCounts(failed, resultCount(context.getFailedConfigurations()));
         LOGGER.info(
                 "Test context finished: {} passed={} failed={} skipped={}",
                 context.getName(),

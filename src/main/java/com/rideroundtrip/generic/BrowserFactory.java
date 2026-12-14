@@ -83,6 +83,7 @@ public class BrowserFactory
                     if (headless) {
                         chromeOptions.addArguments("--headless");
                         chromeOptions.addArguments("--disable-gpu");
+                        chromeOptions.addArguments("--disable-dev-shm-usage");
                     }
                     chromeOptions.addArguments("--start-maximized");
                     driver = new ChromeDriver(chromeOptions);

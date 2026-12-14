@@ -3,12 +3,8 @@ package com.rideroundtrip.generic;
 import java.lang.reflect.Proxy;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.AbstractSet;
-import java.util.Collections;
-import java.util.LinkedHashMap;
-import java.util.Iterator;
-import java.util.Map;
-import java.util.Set;
+import java.util.Arrays;
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -17,11 +13,7 @@ import org.openqa.selenium.OutputType;
 import org.openqa.selenium.TakesScreenshot;
 import org.openqa.selenium.WebDriver;
 import org.testng.Assert;
-import org.testng.IResultMap;
-import org.testng.ISuite;
-import org.testng.ISuiteResult;
 import org.testng.ITestClass;
-import org.testng.ITestContext;
 import org.testng.ITestNGMethod;
 import org.testng.ITestResult;
 import org.testng.annotations.Test;
@@ -29,22 +21,22 @@ import org.testng.annotations.Test;
 /** Exercises result aggregation and screenshot isolation without starting a browser. */
 public class TestNGListenerReliabilityTest
 {
-    /** Aggregates counts from every TestNG test block in a suite. */
+    /** Aggregates every test context and includes failures in setup/teardown methods. */
     @Test
     public void summarizesAllTestContexts()
     {
-        Map<String, ISuiteResult> suiteResults = new LinkedHashMap<String, ISuiteResult>();
-        suiteResults.put("first", suiteResult(context("first", 2, 1, 0, 1)));
-        suiteResults.put("second", suiteResult(context("second", 1, 0, 2, 0)));
+        List<TestNGListener.TestContextSummary> contexts = Arrays.asList(
+                new TestNGListener.TestContextSummary("first", 2, 1, 1, 1, 0),
+                new TestNGListener.TestContextSummary("second", 1, 0, 0, 0, 2));
 
-        BuildExecutionSummary summary = TestNGListener.summarizeSuite(suite("suite", suiteResults), 10L, 20L);
+        BuildExecutionSummary summary = TestNGListener.summarizeContexts("suite", contexts, 10L, 20L);
 
         Assert.assertEquals(summary.getSuiteName(), "suite");
         Assert.assertEquals(summary.getTestName(), "first, second");
         Assert.assertEquals(summary.getPassedCount(), 3);
-        Assert.assertEquals(summary.getFailedCount(), 2);
+        Assert.assertEquals(summary.getFailedCount(), 3);
         Assert.assertEquals(summary.getSkippedCount(), 2);
-        Assert.assertEquals(summary.getTotalCount(), 7);
+        Assert.assertEquals(summary.getTotalCount(), 8);
     }
 
     /** Merges concurrent suite summaries atomically and keeps failures visible to the build guard. */
@@ -142,77 +134,6 @@ public class TestNGListenerReliabilityTest
         return (WebDriver) proxy(new Class<?>[] {WebDriver.class, TakesScreenshot.class}, (method, args) -> {
             if ("getScreenshotAs".equals(method.getName()) && args[0] == OutputType.FILE) {
                 throw screenshotFailure;
-            }
-            return null;
-        });
-    }
-
-    /** Creates one context with synthetic TestNG result maps. */
-    private ITestContext context(String name, int passed, int failed, int skipped, int failedWithinPercentage)
-    {
-        return proxy(ITestContext.class, (method, args) -> {
-            switch (method.getName()) {
-                case "getName":
-                    return name;
-                case "getPassedTests":
-                    return resultMap(passed);
-                case "getFailedTests":
-                    return resultMap(failed);
-                case "getSkippedTests":
-                    return resultMap(skipped);
-                case "getFailedButWithinSuccessPercentageTests":
-                    return resultMap(failedWithinPercentage);
-                default:
-                    return null;
-            }
-        });
-    }
-
-    /** Creates a minimal result map exposing the requested final-result count. */
-    private IResultMap resultMap(int count)
-    {
-        Set<ITestResult> results = new AbstractSet<ITestResult>()
-        {
-            @Override
-            public Iterator<ITestResult> iterator()
-            {
-                return Collections.<ITestResult>emptySet().iterator();
-            }
-
-            @Override
-            public int size()
-            {
-                return count;
-            }
-        };
-        return proxy(IResultMap.class, (method, args) -> {
-            if ("getAllResults".equals(method.getName())) {
-                return results;
-            }
-            return null;
-        });
-    }
-
-    /** Wraps one context in a suite result. */
-    private ISuiteResult suiteResult(ITestContext context)
-    {
-        return proxy(ISuiteResult.class, (method, args) -> {
-            if ("getTestContext".equals(method.getName())) {
-                return context;
-            }
-            return null;
-        });
-    }
-
-    /** Creates a suite proxy with the supplied test contexts. */
-    private ISuite suite(String name, Map<String, ISuiteResult> results)
-    {
-        return proxy(ISuite.class, (method, args) -> {
-            if ("getName".equals(method.getName())) {
-                return name;
-            }
-            if ("getResults".equals(method.getName())) {
-                return results;
             }
             return null;
         });
