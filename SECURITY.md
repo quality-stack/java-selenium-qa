@@ -2,20 +2,28 @@
 
 ## Supported Versions
 
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
+This project does not currently publish versioned releases. Security fixes are
+made against the latest code on the `main` branch. Other branches, forks, and
+older commits are not guaranteed to receive security updates.
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 5.1.x   | :white_check_mark: |
-| 5.0.x   | :x:                |
-| 4.0.x   | :white_check_mark: |
-| < 4.0   | :x:                |
+| Version | Supported |
+| --- | --- |
+| Latest `main` | Yes |
+| Other branches and commits | No guarantee |
 
 ## Reporting a Vulnerability
 
-Use this section to tell people how to report a vulnerability.
+Please report suspected vulnerabilities privately through
+[GitHub Security Advisories](https://github.com/quality-stack/java-selenium-qa/security/advisories/new)
+using the **Report a vulnerability** option. Do not disclose exploitable details
+in a public issue or pull request.
 
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.
+If private vulnerability reporting is unavailable for this repository, contact
+the repository maintainers privately through GitHub before sharing technical
+details. Include the affected commit or version, impact, and steps to reproduce
+when safe to do so. Avoid including credentials, tokens, or other secrets in a
+report.
+
+The maintainers will review reports and coordinate any fixes and disclosure
+with the reporter. Response and remediation timing depends on severity and
+reproducibility; no fixed response-time guarantee is currently offered.
