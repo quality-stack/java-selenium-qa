@@ -13,6 +13,7 @@ Reusable Java Selenium/TestNG framework with centralized configuration, Maven-ma
 - Adds Allure reporting with TestNG integration and screenshot attachments on failure.
 - Adds automatic browser-driver management, so local ChromeDriver binaries are not required by default.
 - Routes framework logging through SLF4J and Log4j2 for safer and more consistent diagnostics.
+- Requires JDK 17 to build; compiled classes continue targeting Java 8.
 
 ## Source layout
 
@@ -32,6 +33,12 @@ mvn test
 Allure result files are written to `target/allure-results`.
 
 Local `mvn test` runs do not automatically trigger the CI reporting/email pipeline.
+
+Run only framework utility and reliability tests, without launching the live RedBus flow:
+
+```bash
+mvn -Dsurefire.suiteXmlFile=testng-framework-suite.xml test
+```
 
 ## Build quality gates
 

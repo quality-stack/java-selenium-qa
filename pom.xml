@@ -97,7 +97,7 @@
     <dependency>
       <groupId>org.projectlombok</groupId>
       <artifactId>lombok</artifactId>
-      <version>1.18.10</version>
+      <version>1.18.48</version>
       <scope>provided</scope>
     </dependency>
     <dependency>
@@ -141,7 +141,7 @@
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-surefire-plugin</artifactId>
-        <version>3.0.0-M3</version>
+        <version>3.6.1</version>
         <configuration>
           <systemPropertyVariables>
             <allure.results.directory>${allure.results.directory}</allure.results.directory>
@@ -154,7 +154,7 @@
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-compiler-plugin</artifactId>
-        <version>3.8.1</version>
+        <version>3.16.0</version>
         <configuration>
           <source>${maven.compiler.source}</source>
           <target>${maven.compiler.target}</target>
@@ -177,7 +177,7 @@
                   <version>[3.8.1,)</version>
                 </requireMavenVersion>
                 <requireJavaVersion>
-                  <version>[1.8,)</version>
+                  <version>[17,)</version>
                 </requireJavaVersion>
               </rules>
             </configuration>
@@ -195,6 +195,7 @@
                 <include>README.md</include>
                 <include>.gitignore</include>
                 <include>.classpath</include>
+                <include>testng*.xml</include>
                 <include>.github/workflows/*.yml</include>
                 <include>src/test/resources/**/*.properties</include>
                 <include>src/test/resources/**/*.xml</include>
@@ -246,7 +247,7 @@
           <plugin>
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-surefire-plugin</artifactId>
-            <version>3.0.0-M3</version>
+            <version>3.6.1</version>
             <configuration>
               <testFailureIgnore>true</testFailureIgnore>
             </configuration>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "http://testng.org/testng-1.0.dtd">
+<suite name="Framework Utility Tests">
+  <listeners>
+    <listener class-name="io.qualitystack.selenium.framework.listener.TestNGListener"/>
+  </listeners>
+  <test name="Framework Utilities">
+    <classes>
+      <class name="io.qualitystack.selenium.framework.data.ExcelUtilityTest"/>
+      <class name="io.qualitystack.selenium.framework.reporting.ReportingHardeningTest"/>
+      <class name="io.qualitystack.selenium.framework.config.FrameworkConfigValidationTest"/>
+      <class name="io.qualitystack.selenium.framework.listener.TestNGListenerReliabilityTest"/>
+    </classes>
+  </test>
+</suite>
