@@ -18,7 +18,12 @@ public class BuildFailureGuard
      */
     public static void main(String[] args)
     {
-        File summaryFile = new File("./target/email-summary.properties");
+        enforceBuildResult(new File("./target/email-summary.properties"));
+    }
+
+    /** Enforces recorded test failures without depending on SMTP configuration or delivery. */
+    static void enforceBuildResult(File summaryFile)
+    {
         if (!summaryFile.exists()) {
             LOGGER.error("Build summary file is missing; unable to validate final build status");
             throw new IllegalStateException("Build summary file was not generated, so the build result cannot be validated.");

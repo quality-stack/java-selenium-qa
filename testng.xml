@@ -17,6 +17,7 @@
   <test name="Generic Utility Tests">
     <classes>
       <class name="com.rideroundtrip.generic.ExcelUtilityTest"/>
+      <class name="com.rideroundtrip.generic.ReportingHardeningTest"/>
     </classes>
   </test>
 </suite>

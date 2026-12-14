@@ -82,6 +82,8 @@ Optional values:
 - `smtp.starttls`
 - `smtp.ssl`
 - `smtp.subject.prefix`
+- `smtp.attachment.max.file.bytes` (default: 10485760, 10 MiB)
+- `smtp.attachment.max.total.bytes` (default: 18874368, 18 MiB)
 
 Example:
 
@@ -101,6 +103,7 @@ Optional artifact behavior:
 
 - `smtp.attach.raw.allure.results=true` adds the raw `allure-results.zip` attachment
 - if this flag is omitted or set to `false`, raw Allure results are not emailed
+- report archives whose source or ZIP size exceeds the per-file limit are skipped; the email service also skips attachments that exceed the per-file or combined limits
 
 If tests fail, the email step still runs first and the Maven build fails afterward so CI still gets the correct failed status.
 

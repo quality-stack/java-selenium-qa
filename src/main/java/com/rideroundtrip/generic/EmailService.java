@@ -113,20 +113,20 @@ public class EmailService
 
             MimeMultipart multipart = new MimeMultipart();
             multipart.addBodyPart(buildHtmlSummary(summary));
-            addAttachments(multipart, attachments);
+            int attachedCount = addAttachments(multipart, attachments);
 
             message.setContent(multipart);
             LOGGER.info(
                     "Sending SMTP summary for test '{}' to {} recipients with {} attachments",
                     summary.getTestName(),
                     Integer.valueOf(toRecipients.size()),
-                    Integer.valueOf(attachments.size()));
+                    Integer.valueOf(attachedCount));
             Transport.send(message);
             LOGGER.info("SMTP summary sent successfully");
-            Reporter.log("SMTP execution summary sent to " + config.get("smtp.to"), true);
+            Reporter.log("SMTP execution summary sent successfully", true);
         } catch (MessagingException exception) {
-            LOGGER.error("Unable to send SMTP execution summary", exception);
-            throw new IllegalStateException("Unable to send SMTP execution summary", exception);
+            LOGGER.error("Unable to send SMTP execution summary ({})", exception.getClass().getSimpleName());
+            throw new IllegalStateException("Unable to send SMTP execution summary");
         }
     }
 
@@ -168,11 +168,22 @@ public class EmailService
     /**
      * Adds all valid report files as MIME attachments.
      */
-    private void addAttachments(MimeMultipart multipart, List<File> attachments) throws MessagingException
+    int addAttachments(MimeMultipart multipart, List<File> attachments) throws MessagingException
     {
+        long maxFileBytes = positiveLimit("smtp.attachment.max.file.bytes", BuildReportMailer.DEFAULT_MAX_ATTACHMENT_BYTES);
+        long maxTotalBytes = positiveLimit(
+                "smtp.attachment.max.total.bytes", BuildReportMailer.DEFAULT_MAX_TOTAL_ATTACHMENT_BYTES);
+        long totalBytes = 0L;
+        int attachedCount = 0;
         for (File attachmentFile : attachments) {
             if (attachmentFile == null || !attachmentFile.exists() || !attachmentFile.isFile()) {
                 LOGGER.debug("Skipping invalid attachment entry");
+                continue;
+            }
+
+            long fileBytes = attachmentFile.length();
+            if (fileBytes > maxFileBytes || fileBytes > maxTotalBytes - totalBytes) {
+                LOGGER.warn("Skipping report attachment because it exceeds the configured attachment limit");
                 continue;
             }
 
@@ -181,8 +192,21 @@ public class EmailService
             attachment.setDataHandler(new DataHandler(source));
             attachment.setFileName(attachmentFile.getName());
             multipart.addBodyPart(attachment);
+            totalBytes += fileBytes;
+            attachedCount++;
             LOGGER.debug("Attached artifact {}", attachmentFile.getName());
         }
+        return attachedCount;
+    }
+
+    /** Reads a positive byte limit from configuration, falling back to a conservative default. */
+    private long positiveLimit(String key, long defaultValue)
+    {
+        long limit = config.getLong(key, defaultValue);
+        if (limit <= 0L) {
+            throw new IllegalArgumentException("Configuration '" + key + "' must be greater than zero");
+        }
+        return limit;
     }
 
     /**
@@ -200,9 +224,9 @@ public class EmailService
             String trimmedToken = token.trim();
             if (!trimmedToken.isEmpty()) {
                 try {
-                    addresses.add(new InternetAddress(trimmedToken));
+                    addresses.add(new InternetAddress(trimmedToken, true));
                 } catch (MessagingException exception) {
-                    throw new IllegalArgumentException("Invalid email address configured: " + trimmedToken, exception);
+                    throw new IllegalArgumentException("Invalid email address configured");
                 }
             }
         }
