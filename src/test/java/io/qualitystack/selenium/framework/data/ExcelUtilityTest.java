@@ -10,6 +10,7 @@ import org.apache.poi.ss.usermodel.CellStyle;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.testng.Assert;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
@@ -61,6 +62,24 @@ public class ExcelUtilityTest
 
         Assert.assertEquals(utility.readData("Data", 0, 2), "5");
         Assert.assertEquals(utility.readData("Data", 0, 1), "1,234.50");
+    }
+
+    /** Confirms XLSX support remains available through the poi-ooxml dependency. */
+    @Test
+    public void readsXlsxWorkbook() throws Exception
+    {
+        Path xlsxPath = Files.createTempFile("excel-utility-test", ".xlsx");
+        try {
+            try (Workbook workbook = new XSSFWorkbook();
+                 OutputStream outputStream = Files.newOutputStream(xlsxPath)) {
+                workbook.createSheet("Data").createRow(0).createCell(0).setCellValue("xlsx sample");
+                workbook.write(outputStream);
+            }
+
+            Assert.assertEquals(new ExcelUtility(xlsxPath.toString()).readData("Data", 0, 0), "xlsx sample");
+        } finally {
+            Files.deleteIfExists(xlsxPath);
+        }
     }
 
     /** Treats blank cells, absent cells, and absent rows as empty strings. */

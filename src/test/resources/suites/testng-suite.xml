@@ -3,6 +3,7 @@
 <suite name="Regression">
   <listeners>
     <listener class-name="io.qualitystack.selenium.framework.listener.TestNGListener"/>
+    <listener class-name="org.testng.reporters.EmailableReporter2"/>
   </listeners>
 
   <test name="Public Search Flows">

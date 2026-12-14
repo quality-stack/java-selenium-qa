@@ -95,6 +95,23 @@ public class ReportingHardeningTest
         Assert.assertFalse(Files.exists(zipPath));
     }
 
+    /** Rejects a leftover emailable report whose timestamp predates the current test run. */
+    @Test
+    public void skipsStaleTestNgReport() throws Exception
+    {
+        Path staleReport = Files.createTempFile("stale-testng-report", ".html");
+        try {
+            long staleTimestamp = System.currentTimeMillis() - 60_000L;
+            Files.setLastModifiedTime(staleReport, java.nio.file.attribute.FileTime.fromMillis(staleTimestamp));
+            BuildExecutionSummary currentSummary = new BuildExecutionSummary(
+                    "suite", "test", staleTimestamp + 30_000L, System.currentTimeMillis(), 0, 0, 0, 0);
+
+            Assert.assertFalse(BuildReportMailer.isCurrentTestNgReport(staleReport.toFile(), currentSummary));
+        } finally {
+            Files.deleteIfExists(staleReport);
+        }
+    }
+
     /** Does not expose a malformed recipient in the configuration error. */
     @Test
     public void invalidRecipientIsNotIncludedInError()

@@ -53,10 +53,14 @@ public class BuildReportMailer
         List<File> attachments = new ArrayList<File>();
         long maxFileBytes = positiveLimit("smtp.attachment.max.file.bytes", DEFAULT_MAX_ATTACHMENT_BYTES);
 
-        File testNgReport = new File("./test-output/emailable-report.html");
-        if (testNgReport.exists()) {
+        File testNgReport = new File("./target/surefire-reports/emailable-report.html");
+        if (isCurrentTestNgReport(testNgReport, summary)) {
             attachments.add(testNgReport);
             LOGGER.debug("Including TestNG emailable report");
+        } else if (testNgReport.exists()) {
+            LOGGER.warn("Skipping TestNG report because it is not from the current execution");
+        } else {
+            LOGGER.debug("Skipping TestNG report because it was not generated");
         }
 
         File allureReportDirectory = new File(config.resolve("allure.report.directory", "", "./target/allure-report"));
@@ -89,6 +93,15 @@ public class BuildReportMailer
             throw new IllegalArgumentException("Configuration '" + key + "' must be greater than zero");
         }
         return limit;
+    }
+
+    /** Accepts only a regular TestNG report generated after the current execution started. */
+    static boolean isCurrentTestNgReport(File report, BuildExecutionSummary summary)
+    {
+        return report != null
+                && report.isFile()
+                && summary != null
+                && report.lastModified() >= summary.getStartTime();
     }
 
     /**
