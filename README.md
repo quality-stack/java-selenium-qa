@@ -14,6 +14,13 @@ Reusable Java Selenium/TestNG framework with centralized configuration, Maven-ma
 - Adds automatic browser-driver management, so local ChromeDriver binaries are not required by default.
 - Routes framework logging through SLF4J and Log4j2 for safer and more consistent diagnostics.
 
+## Source layout
+
+- `io.qualitystack.selenium.framework` contains reusable browser, configuration, data, listener, page, and reporting support.
+- `io.qualitystack.selenium.apps.rideroundtrip` contains the RoundTrip application pages, workflows, and scenario tests.
+- Future application integrations can live in separate packages such as `io.qualitystack.selenium.apps.leap` and `io.qualitystack.selenium.apps.leash`.
+- Framework tests mirror their corresponding framework packages under `src/test/java`.
+
 ## Default execution
 
 The default suite still runs the public RedBus search flow:

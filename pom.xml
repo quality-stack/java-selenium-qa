@@ -11,7 +11,7 @@
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <maven.compiler.source>1.8</maven.compiler.source>
     <maven.compiler.target>1.8</maven.compiler.target>
-    <surefire.suiteXmlFile>testng.xml</surefire.suiteXmlFile>
+    <surefire.suiteXmlFile>testng-suite.xml</surefire.suiteXmlFile>
     <maven.enforcer.version>3.5.0</maven.enforcer.version>
     <spotless.maven.version>2.46.1</spotless.maven.version>
     <commons.lang3.version>3.17.0</commons.lang3.version>
@@ -281,7 +281,7 @@
                 </goals>
                 <phase>test</phase>
                 <configuration>
-                  <mainClass>com.rideroundtrip.generic.BuildReportMailer</mainClass>
+                  <mainClass>io.qualitystack.selenium.framework.reporting.BuildReportMailer</mainClass>
                   <classpathScope>test</classpathScope>
                 </configuration>
               </execution>
@@ -292,7 +292,7 @@
                 </goals>
                 <phase>test</phase>
                 <configuration>
-                  <mainClass>com.rideroundtrip.generic.BuildFailureGuard</mainClass>
+                  <mainClass>io.qualitystack.selenium.framework.reporting.BuildFailureGuard</mainClass>
                   <classpathScope>test</classpathScope>
                 </configuration>
               </execution>
