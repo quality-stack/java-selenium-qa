@@ -135,14 +135,14 @@ public class EmailService
     /**
      * Creates the HTML body that appears in the build summary email.
      */
-    private MimeBodyPart buildHtmlSummary(BuildExecutionSummary summary) throws MessagingException
+    MimeBodyPart buildHtmlSummary(BuildExecutionSummary summary) throws MessagingException
     {
         MimeBodyPart bodyPart = new MimeBodyPart();
         StringBuilder builder = new StringBuilder();
         builder.append("<html><body>");
         builder.append("<h2>Automation Execution Summary</h2>");
-        builder.append("<p><strong>Suite:</strong> ").append(summary.getSuiteName()).append("</p>");
-        builder.append("<p><strong>Test:</strong> ").append(summary.getTestName()).append("</p>");
+        builder.append("<p><strong>Suite:</strong> ").append(escapeHtmlText(summary.getSuiteName())).append("</p>");
+        builder.append("<p><strong>Test:</strong> ").append(escapeHtmlText(summary.getTestName())).append("</p>");
         builder.append("<p><strong>Started:</strong> ").append(new Date(summary.getStartTime())).append("</p>");
         builder.append("<p><strong>Finished:</strong> ").append(new Date(summary.getEndTime())).append("</p>");
         builder.append("<table border='1' cellpadding='8' cellspacing='0'>");
@@ -165,6 +165,20 @@ public class EmailService
         builder.append("</body></html>");
         bodyPart.setContent(builder.toString(), "text/html; charset=UTF-8");
         return bodyPart;
+    }
+
+    /** Escapes untrusted values inserted into HTML text nodes. */
+    private String escapeHtmlText(String value)
+    {
+        if (value == null) {
+            return "";
+        }
+
+        return value.replace("&", "&amp;")
+                .replace("<", "&lt;")
+                .replace(">", "&gt;")
+                .replace("\"", "&quot;")
+                .replace("'", "&#39;");
     }
 
     /**

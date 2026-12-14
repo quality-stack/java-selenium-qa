@@ -5,22 +5,63 @@ Reusable Java Selenium/TestNG framework with centralized configuration, Maven-ma
 ## Current framework highlights
 
 - Uses Maven-managed dependencies only for the active build; the legacy `jarfiles/` bundle is no longer part of the runtime classpath.
+- Packages reusable framework classes in the `java-selenium-qa` JAR; RoundTrip pages and workflows are test examples and are not part of that artifact.
 - Centralizes framework settings in `src/test/resources/framework.properties`.
 - Supports configuration overrides through TestNG parameters, Java system properties, environment variables, or the properties file.
-- Uses data-driven TestNG flows instead of brittle magic-number or signature-heavy test methods.
-- Includes a reusable authenticated test base for app-specific flows.
+- The RoundTrip test example uses data-driven TestNG flows instead of brittle magic-number or signature-heavy test methods.
+- Keeps its authenticated test base with the RoundTrip example rather than packaging it as framework code.
 - Uses explicit-wait based page interactions in the active page-object layer for more stable browser automation.
 - Adds Allure reporting with TestNG integration and screenshot attachments on failure.
 - Adds automatic browser-driver management, so local ChromeDriver binaries are not required by default.
-- Routes framework logging through SLF4J and Log4j2 for safer and more consistent diagnostics.
+- Uses SLF4J for framework logging; a Log4j2 backend is optional so consuming projects can choose their logging setup.
 - Requires JDK 17 to build; compiled classes continue targeting Java 8.
 
 ## Source layout
 
-- `io.qualitystack.selenium.framework` contains reusable browser, configuration, data, listener, page, and reporting support.
-- `io.qualitystack.selenium.apps.rideroundtrip` contains the RoundTrip application pages, workflows, and scenario tests.
-- Future application integrations can live in separate packages such as `io.qualitystack.selenium.apps.leap` and `io.qualitystack.selenium.apps.leash`.
+- `src/main/java/io/qualitystack/selenium/framework` contains reusable browser, configuration, data, listener, page, and reporting support included in the JAR.
+- `src/test/java/io/qualitystack/selenium/apps/rideroundtrip` contains the RoundTrip example pages, workflows, and scenario tests; these are excluded from the JAR.
+- Future app-specific tests can live under `src/test/java/io/qualitystack/selenium/apps/leap` and `src/test/java/io/qualitystack/selenium/apps/leash`; separately distributed app examples can use their own Maven modules.
 - Framework tests mirror their corresponding framework packages under `src/test/java`.
+- `framework.properties` and `log4j2.xml` under test resources configure this repository's tests and are not bundled. Consuming projects provide their own configuration and logging backend.
+
+## Reuse from another Maven project
+
+The framework artifact coordinates are `io.qualitystack:java-selenium-qa:<release-version>`. Add the GitHub Packages repository and dependency to a consuming project's POM:
+
+```xml
+<repositories>
+  <repository>
+    <id>github</id>
+    <url>https://maven.pkg.github.com/quality-stack/java-selenium-qa</url>
+  </repository>
+</repositories>
+
+<dependencies>
+  <dependency>
+    <groupId>io.qualitystack</groupId>
+    <artifactId>java-selenium-qa</artifactId>
+    <version>RELEASE_VERSION</version>
+  </dependency>
+</dependencies>
+```
+
+For local GitHub Packages access, create a classic GitHub token with `read:packages` and set it in `GITHUB_PACKAGES_TOKEN`. Add this server entry to your user-level Maven `settings.xml` (never commit the token):
+
+```xml
+<settings>
+  <servers>
+    <server>
+      <id>github</id>
+      <username>YOUR_GITHUB_USERNAME</username>
+      <password>${env.GITHUB_PACKAGES_TOKEN}</password>
+    </server>
+  </servers>
+</settings>
+```
+
+Repository consumers can also be granted package access and use their workflow token.
+
+To publish a release, set the POM version to a non-SNAPSHOT release such as `0.1.0`, commit and push that version, then push the matching tag `v0.1.0`. The `Publish Framework` workflow runs the framework-only suite and deploys the JAR to GitHub Packages only when the tag matches the POM version. GitHub Actions uses its repository-scoped `GITHUB_TOKEN` with `packages: write`; no personal publishing token is needed.
 
 ## Default execution
 
@@ -129,17 +170,20 @@ Optional artifact behavior:
 
 If tests fail, the email step still runs first and the Maven build fails afterward so CI still gets the correct failed status.
 
-## CI health workflows
+## CI and package workflows
 
-The repository now includes two additional GitHub Actions workflows:
+The repository includes these GitHub Actions workflows:
 
 - `Framework Health`
-  - runs `mvn -B -DskipTests verify`
-  - checks that the framework compiles and passes Maven quality gates without relying on app-specific credentials
+  - runs the framework-only suite and Maven verification without relying on app-specific credentials
+  - checks that the generated JAR contains framework classes and excludes app-specific classes
 - `Dependency Scan`
   - runs OWASP Dependency-Check against Maven dependencies
   - publishes HTML, JSON, and SARIF reports as workflow artifacts
   - uploads SARIF results to GitHub code scanning
+- `Publish Framework`
+  - runs only for `v*` tags on commits contained in `main`
+  - verifies the framework-only suite and publishes a matching non-SNAPSHOT JAR version to GitHub Packages
 
 ## Running with custom configuration
 

@@ -7,8 +7,8 @@ import io.qualitystack.selenium.apps.rideroundtrip.workflows.PatientNeedsFeature
 import io.qualitystack.selenium.apps.rideroundtrip.workflows.SelectPatientsFeature;
 import io.qualitystack.selenium.apps.rideroundtrip.workflows.SetupTripFeature;
 import io.qualitystack.selenium.apps.rideroundtrip.workflows.AuthenticatedTest;
-import io.qualitystack.selenium.framework.data.TestDataFactory;
-import io.qualitystack.selenium.framework.data.ValidationOutcome;
+import io.qualitystack.selenium.apps.rideroundtrip.data.TestDataFactory;
+import io.qualitystack.selenium.apps.rideroundtrip.data.ValidationOutcome;
 
 /**
  * Walks through the booking flow up to patient-needs selection using configured test data.

@@ -1,4 +1,4 @@
-package io.qualitystack.selenium.framework.data;
+package io.qualitystack.selenium.apps.rideroundtrip.data;
 
 import io.qualitystack.selenium.framework.config.FrameworkConfig;
 

@@ -83,6 +83,21 @@ public class ReportingHardeningTest
         Assert.assertEquals(multipart.getCount(), 1);
     }
 
+    /** Renders suite and test names as text rather than interpreting embedded HTML markup. */
+    @Test
+    public void escapesSuiteAndTestNamesInHtmlSummary() throws Exception
+    {
+        BuildExecutionSummary summary = new BuildExecutionSummary(
+                "<b>suite</b> & details", "case \"one\" and 'two' <script>alert(1)</script>", 1L, 2L, 0, 0, 0, 0);
+
+        String html = (String) new EmailService().buildHtmlSummary(summary).getContent();
+
+        Assert.assertTrue(html.contains("&lt;b&gt;suite&lt;/b&gt; &amp; details"));
+        Assert.assertTrue(html.contains("case &quot;one&quot; and &#39;two&#39; &lt;script&gt;alert(1)&lt;/script&gt;"));
+        Assert.assertFalse(html.contains("<b>suite</b>"));
+        Assert.assertFalse(html.contains("<script>"));
+    }
+
     /** Does not leave an archive behind when report contents exceed the configured file limit. */
     @Test
     public void skipsOversizedReportArchive()

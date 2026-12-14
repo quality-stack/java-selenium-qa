@@ -21,3 +21,22 @@ jobs:
 
       - name: Run framework-only tests and verify build
         run: mvn -B -Dsurefire.suiteXmlFile=src/test/resources/suites/testng-framework-suite.xml verify
+
+      - name: Verify JAR contains framework classes only
+        shell: bash
+        run: |
+          set -euo pipefail
+          jar_path=$(find target -maxdepth 1 -type f -name 'java-selenium-qa-*.jar' -print -quit)
+          if [[ -z "$jar_path" ]]; then
+            echo "::error::Framework JAR was not produced"
+            exit 1
+          fi
+          jar tf "$jar_path" > target/jar-contents.txt
+          if ! grep -q '^io/qualitystack/selenium/framework/' target/jar-contents.txt; then
+            echo "::error::Framework classes are missing from the JAR"
+            exit 1
+          fi
+          if grep -q '^io/qualitystack/selenium/apps/' target/jar-contents.txt; then
+            echo "::error::Application-specific classes were included in the framework JAR"
+            exit 1
+          fi

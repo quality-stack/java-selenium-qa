@@ -4,8 +4,8 @@ import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
 import io.qualitystack.selenium.apps.rideroundtrip.workflows.LoginFeature;
-import io.qualitystack.selenium.framework.data.TestDataFactory;
-import io.qualitystack.selenium.framework.data.ValidationOutcome;
+import io.qualitystack.selenium.apps.rideroundtrip.data.TestDataFactory;
+import io.qualitystack.selenium.apps.rideroundtrip.data.ValidationOutcome;
 import io.qualitystack.selenium.framework.browser.BaseLibrary;
 
 /**

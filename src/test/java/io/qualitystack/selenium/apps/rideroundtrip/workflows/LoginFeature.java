@@ -7,7 +7,7 @@ import org.testng.Assert;
 import org.testng.Reporter;
 
 import io.qualitystack.selenium.framework.config.FrameworkConfig;
-import io.qualitystack.selenium.framework.data.ValidationOutcome;
+import io.qualitystack.selenium.apps.rideroundtrip.data.ValidationOutcome;
 import io.qualitystack.selenium.apps.rideroundtrip.pages.LoginPage;
 
 /**

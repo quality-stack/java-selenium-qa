@@ -2,7 +2,7 @@ package io.qualitystack.selenium.apps.rideroundtrip.workflows;
 
 import io.qualitystack.selenium.framework.browser.BaseLibrary;
 import io.qualitystack.selenium.framework.config.FrameworkConfig;
-import io.qualitystack.selenium.framework.data.ValidationOutcome;
+import io.qualitystack.selenium.apps.rideroundtrip.data.ValidationOutcome;
 
 /**
  * Shared base class for tests that require a successful login before performing assertions.
