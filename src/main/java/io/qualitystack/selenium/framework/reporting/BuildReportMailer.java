@@ -242,9 +242,10 @@ public class BuildReportMailer
     {
         if (source.isDirectory()) {
             File[] children = source.listFiles();
-            if (children == null || children.length == 0) {
-                zipOutputStream.putNextEntry(new ZipEntry(entryName + "/"));
-                zipOutputStream.closeEntry();
+            if (children == null) {
+                throw new IOException("Unable to read report directory");
+            }
+            if (children.length == 0) {
                 return;
             }
 

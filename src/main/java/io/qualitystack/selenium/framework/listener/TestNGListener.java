@@ -289,7 +289,7 @@ public class TestNGListener implements ITestListener, ISuiteListener, IExecution
     /** Rethrows process-fatal failures while allowing ordinary screenshot errors to be ignored. */
     private void rethrowFatalFailure(Throwable failure)
     {
-        if (failure instanceof VirtualMachineError || "java.lang.ThreadDeath".equals(failure.getClass().getName())) {
+        if (failure instanceof VirtualMachineError || failure instanceof ThreadDeath) {
             throw (Error) failure;
         }
     }

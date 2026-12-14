@@ -44,13 +44,13 @@ public class TripPaymentFeature
     {
         Select payerdropdown = new Select(tpp.getPayerType());
         Select facilityprogram = new Select(tpp.getFacilityProgram());
-        if(payerType == "Facility")
+        if ("Facility".equals(payerType))
         {
             payerdropdown.selectByIndex(1);
             facilityprogram.selectByIndex(1);
         }
 
-        else if(payerType == "Medicaid")
+        else if ("Medicaid".equals(payerType))
         {
             payerdropdown.selectByVisibleText("Medicaid");
             facilityprogram.selectByIndex(1);
@@ -59,7 +59,7 @@ public class TripPaymentFeature
             tpp.getZipcode().sendKeys("76500");
         }
 
-        else if(payerType == "Patient")
+        else if ("Patient".equals(payerType))
         {
             payerdropdown.selectByVisibleText("Patient");
             facilityprogram.selectByIndex(1);
@@ -70,7 +70,7 @@ public class TripPaymentFeature
             tpp.getCardCVC().sendKeys("123");
         }
 
-        else if(payerType == "Private Insurance")
+        else if ("Private Insurance".equals(payerType))
         {
             payerdropdown.selectByVisibleText("Private Insurance");
             facilityprogram.selectByIndex(1);

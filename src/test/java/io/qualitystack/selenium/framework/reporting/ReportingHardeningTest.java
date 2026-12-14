@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Properties;
+import java.util.zip.ZipFile;
 
 import javax.mail.internet.MimeMultipart;
 
@@ -93,6 +94,27 @@ public class ReportingHardeningTest
         }
         Assert.assertNull(BuildReportMailer.zipIfPresent(reportDirectory.toFile(), zipPath.toFile(), 32L));
         Assert.assertFalse(Files.exists(zipPath));
+    }
+
+    /** Creates a valid archive without writing empty directory entries. */
+    @Test
+    public void skipsEmptyDirectoriesInReportArchive() throws Exception
+    {
+        Path emptyReport = Files.createTempDirectory("empty-report-archive");
+        Path emptySubdirectory = Files.createDirectory(emptyReport.resolve("empty"));
+        Path emptyArchive = Files.createTempFile("empty-report-archive", ".zip");
+        try {
+            File archive = BuildReportMailer.zipIfPresent(emptyReport.toFile(), emptyArchive.toFile(), 1024L);
+
+            Assert.assertNotNull(archive);
+            try (ZipFile zipFile = new ZipFile(archive)) {
+                Assert.assertFalse(zipFile.entries().hasMoreElements());
+            }
+        } finally {
+            Files.deleteIfExists(emptyArchive);
+            Files.deleteIfExists(emptySubdirectory);
+            Files.deleteIfExists(emptyReport);
+        }
     }
 
     /** Rejects a leftover emailable report whose timestamp predates the current test run. */

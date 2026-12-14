@@ -101,6 +101,27 @@ public class TestNGListenerReliabilityTest
         Assert.assertSame(result.getThrowable(), originalFailure);
     }
 
+    /** Rethrows process-fatal screenshot errors instead of swallowing them as capture failures. */
+    @Test
+    public void rethrowsFatalScreenshotErrors()
+    {
+        assertFatalScreenshotError(new ThreadDeath());
+        assertFatalScreenshotError(new OutOfMemoryError("simulated fatal error"));
+    }
+
+    /** Asserts a fatal screenshot error is propagated unchanged. */
+    private void assertFatalScreenshotError(Error expectedFailure)
+    {
+        try {
+            new TestNGListener().attachFailureScreenshot(
+                    testResult(new AssertionError("original test failure")), screenshotDriver(expectedFailure));
+        } catch (Error actualFailure) {
+            Assert.assertSame(actualFailure, expectedFailure);
+            return;
+        }
+        Assert.fail("Expected fatal screenshot errors to be rethrown");
+    }
+
     /** Creates an ITestResult proxy with only the metadata required for screenshot naming. */
     private ITestResult testResult(Throwable originalFailure)
     {
