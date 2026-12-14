@@ -1,5 +1,6 @@
 package com.rideroundtrip.generic;
 
+import java.net.URI;
 import java.util.concurrent.TimeUnit;
 
 import org.openqa.selenium.WebDriver;
@@ -40,15 +41,24 @@ public class baseLibrary
         String session = config.resolve("session.type", type, "normal");
         String appUrl = config.resolve("app.url", url, "");
 
+        config.validateRuntimeConfiguration(browser, session, appUrl);
         LOGGER.info("Opening browser={} session={}", browser, session);
-        driver = browserFactory.openBrowser(browser, session);
-        DRIVER.set(driver);
+        try {
+            driver = browserFactory.openBrowser(browser, session);
+            DRIVER.set(driver);
+            driver.manage().timeouts().implicitlyWait(0, TimeUnit.SECONDS);
 
-        driver.manage().timeouts().implicitlyWait(0, TimeUnit.SECONDS);
-
-        if (!appUrl.isEmpty()) {
-            LOGGER.info("Navigating to {}", appUrl);
-            driver.get(appUrl);
+            if (!appUrl.isEmpty()) {
+                String host = new URI(appUrl).getHost();
+                LOGGER.info("Navigating to configured application host {}", host);
+                driver.get(appUrl);
+            }
+        } catch (RuntimeException | Error exception) {
+            closeDriverAfterSetupFailure(exception);
+            throw exception;
+        } catch (java.net.URISyntaxException exception) {
+            closeDriverAfterSetupFailure(exception);
+            throw new IllegalArgumentException("Configuration 'app.url' is not a valid URL", exception);
         }
     }
 
@@ -56,14 +66,21 @@ public class baseLibrary
      * Closes the browser after each test method and clears thread-local state.
      */
     @AfterMethod(alwaysRun = true)
-    public void postcondition()
+    public void postcondition(org.testng.ITestResult testResult)
     {
         WebDriver currentDriver = DRIVER.get();
         try {
             if (currentDriver != null) {
                 LOGGER.info("Closing browser for thread");
-                currentDriver.quit();
-                Reporter.log("Browser closed", true);
+                try {
+                    currentDriver.quit();
+                    Reporter.log("Browser closed", true);
+                } catch (RuntimeException exception) {
+                    LOGGER.warn("Unable to close browser cleanly", exception);
+                    if (testResult == null || testResult.isSuccess()) {
+                        throw exception;
+                    }
+                }
             }
         } finally {
             DRIVER.remove();
@@ -77,6 +94,23 @@ public class baseLibrary
     public static WebDriver getDriver()
     {
         return DRIVER.get();
+    }
+
+    /** Closes a partially initialized session without replacing the startup failure. */
+    private void closeDriverAfterSetupFailure(Throwable originalFailure)
+    {
+        WebDriver failedDriver = DRIVER.get();
+        try {
+            if (failedDriver != null) {
+                failedDriver.quit();
+            }
+        } catch (RuntimeException cleanupFailure) {
+            originalFailure.addSuppressed(cleanupFailure);
+            LOGGER.warn("Unable to close browser after setup failed", cleanupFailure);
+        } finally {
+            DRIVER.remove();
+            driver = null;
+        }
     }
 
     /**

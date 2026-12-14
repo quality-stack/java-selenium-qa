@@ -2,6 +2,8 @@ package com.rideroundtrip.generic;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.util.Properties;
 
 /**
@@ -67,9 +69,7 @@ public final class FrameworkConfig
         return defaultValue == null ? "" : defaultValue.trim();
     }
 
-    /**
-     * Parses a long configuration value while falling back safely when parsing fails.
-     */
+    /** Parses a long setting, using the fallback only when the setting is absent. */
     public long getLong(String key, long defaultValue)
     {
         String value = get(key);
@@ -80,13 +80,11 @@ public final class FrameworkConfig
         try {
             return Long.parseLong(value);
         } catch (NumberFormatException exception) {
-            return defaultValue;
+            throw new IllegalArgumentException("Configuration '" + key + "' must be a whole number", exception);
         }
     }
 
-    /**
-     * Parses a boolean configuration value while falling back safely when absent.
-     */
+    /** Parses a boolean setting, using the fallback only when the setting is absent. */
     public boolean getBoolean(String key, boolean defaultValue)
     {
         String value = get(key);
@@ -94,7 +92,68 @@ public final class FrameworkConfig
             return defaultValue;
         }
 
-        return Boolean.parseBoolean(value);
+        if ("true".equalsIgnoreCase(value)) {
+            return true;
+        }
+        if ("false".equalsIgnoreCase(value)) {
+            return false;
+        }
+        throw new IllegalArgumentException("Configuration '" + key + "' must be true or false");
+    }
+
+    /** Validates browser settings and an optional application URL before starting a browser. */
+    public void validateRuntimeConfiguration(String browser, String session, String appUrl)
+    {
+        String normalizedBrowser = browser == null ? "" : browser.trim().toLowerCase(java.util.Locale.ROOT);
+        String normalizedSession = session == null ? "" : session.trim().toLowerCase(java.util.Locale.ROOT);
+
+        if (!"chrome".equals(normalizedBrowser)
+                && !"edge".equals(normalizedBrowser)
+                && !"firefox".equals(normalizedBrowser)
+                && !"ie".equals(normalizedBrowser)) {
+            throw new IllegalArgumentException("Unsupported browser configured: " + normalizedBrowser);
+        }
+        if (!"normal".equals(normalizedSession)
+                && !"incognito".equals(normalizedSession)
+                && !"headless".equals(normalizedSession)) {
+            throw new IllegalArgumentException("Unsupported browser session configured: " + normalizedSession);
+        }
+
+        validatePositiveTimeout("timeouts.pageLoad.seconds", 20L);
+        validatePositiveTimeout("timeouts.script.seconds", 60L);
+        validatePositiveTimeout("timeouts.explicit.seconds", 15L);
+        getBoolean("browser.headless", false);
+        getBoolean("driver.auto.manage", true);
+
+        if (appUrl != null && !appUrl.trim().isEmpty()) {
+            validateApplicationUrl(appUrl.trim());
+        }
+    }
+
+    /** Validates that a timeout is a positive number of seconds. */
+    private void validatePositiveTimeout(String key, long defaultValue)
+    {
+        if (getLong(key, defaultValue) <= 0L) {
+            throw new IllegalArgumentException("Configuration '" + key + "' must be greater than zero");
+        }
+    }
+
+    /** Rejects malformed URLs and embedded credentials before they reach the browser or logs. */
+    private void validateApplicationUrl(String appUrl)
+    {
+        try {
+            URI uri = new URI(appUrl);
+            String scheme = uri.getScheme();
+            if (!uri.isAbsolute()
+                    || uri.getHost() == null
+                    || !("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme))
+                    || uri.getUserInfo() != null) {
+                throw new IllegalArgumentException(
+                        "Configuration 'app.url' must be an absolute HTTP(S) URL without embedded credentials");
+            }
+        } catch (URISyntaxException exception) {
+            throw new IllegalArgumentException("Configuration 'app.url' is not a valid URL", exception);
+        }
     }
 
     /**
