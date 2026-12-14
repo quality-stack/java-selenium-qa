@@ -36,6 +36,8 @@ Run the full suite explicitly:
 mvn -B "-Dsurefire.suiteXmlFile=src/test/resources/suites/testng-suite.xml" test
 ```
 
+On Windows, the same regression suite can be launched with `scripts/run-regression-tests.bat`.
+
 Allure result files are written to `target/allure-results`.
 
 Local `mvn test` runs do not automatically trigger the CI reporting/email pipeline.
