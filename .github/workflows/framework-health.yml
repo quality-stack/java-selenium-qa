@@ -23,4 +23,4 @@ jobs:
           cache: maven
 
       - name: Run framework-only tests and verify build
-        run: mvn -B -Dsurefire.suiteXmlFile=testng-framework-suite.xml verify
+        run: mvn -B -Dsurefire.suiteXmlFile=src/test/resources/suites/testng-framework-suite.xml verify

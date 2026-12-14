@@ -11,7 +11,7 @@
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <maven.compiler.source>1.8</maven.compiler.source>
     <maven.compiler.target>1.8</maven.compiler.target>
-    <surefire.suiteXmlFile>testng-suite.xml</surefire.suiteXmlFile>
+    <surefire.suiteXmlFile>src/test/resources/suites/testng-suite.xml</surefire.suiteXmlFile>
     <maven.enforcer.version>3.5.0</maven.enforcer.version>
     <spotless.maven.version>2.46.1</spotless.maven.version>
     <commons.lang3.version>3.17.0</commons.lang3.version>
@@ -195,7 +195,6 @@
                 <include>README.md</include>
                 <include>.gitignore</include>
                 <include>.classpath</include>
-                <include>testng*.xml</include>
                 <include>.github/workflows/*.yml</include>
                 <include>src/test/resources/**/*.properties</include>
                 <include>src/test/resources/**/*.xml</include>

@@ -1,5 +1,8 @@
-set projectLocation=D:\SETUPS\Automation Needs\RoundTripMVN
-cd %projectLocation%
-set classpath=%projectLocation%\bin;%projectLocation%\lib\*
-java org.testng.TestNG %projectLocation%\testng-suite.xml
+@echo off
+setlocal
+pushd "%~dp0"
+call mvn -B "-Dsurefire.suiteXmlFile=src/test/resources/suites/testng-suite.xml" test
+set "exitCode=%errorlevel%"
+popd
 pause
+exit /b %exitCode%

@@ -24,10 +24,16 @@ Reusable Java Selenium/TestNG framework with centralized configuration, Maven-ma
 
 ## Default execution
 
-The default suite still runs the public RedBus search flow:
+The default suite runs the public RedBus search flow and framework utility tests:
 
 ```bash
 mvn test
+```
+
+Run the full suite explicitly:
+
+```bash
+mvn -B "-Dsurefire.suiteXmlFile=src/test/resources/suites/testng-suite.xml" test
 ```
 
 Allure result files are written to `target/allure-results`.
@@ -37,7 +43,7 @@ Local `mvn test` runs do not automatically trigger the CI reporting/email pipeli
 Run only framework utility and reliability tests, without launching the live RedBus flow:
 
 ```bash
-mvn -Dsurefire.suiteXmlFile=testng-framework-suite.xml test
+mvn -B "-Dsurefire.suiteXmlFile=src/test/resources/suites/testng-framework-suite.xml" test
 ```
 
 ## Build quality gates
