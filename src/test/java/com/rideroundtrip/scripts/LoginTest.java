@@ -6,12 +6,12 @@ import org.testng.annotations.Test;
 import com.rideroundtrip.features.LoginFeature;
 import com.rideroundtrip.generic.TestDataFactory;
 import com.rideroundtrip.generic.ValidationOutcome;
-import com.rideroundtrip.generic.baseLibrary;
+import com.rideroundtrip.generic.BaseLibrary;
 
 /**
  * Exercises valid and invalid login scenarios through the shared login feature.
  */
-public class LoginTest extends baseLibrary
+public class LoginTest extends BaseLibrary
 {
     /**
      * Supplies the login test inputs from the shared test-data factory.

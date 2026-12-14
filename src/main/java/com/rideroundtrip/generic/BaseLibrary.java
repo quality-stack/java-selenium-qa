@@ -16,10 +16,10 @@ import org.testng.annotations.Parameters;
 /**
  * Creates and tears down a browser session around each TestNG test method.
  */
-public class baseLibrary
+public class BaseLibrary
 {
     /** Writes framework lifecycle events to the configured logger. */
-    private static final Logger LOGGER = LoggerFactory.getLogger(baseLibrary.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(BaseLibrary.class);
     /** Keeps the active driver isolated per test thread. */
     private static final ThreadLocal<WebDriver> DRIVER = new ThreadLocal<WebDriver>();
 
@@ -44,7 +44,7 @@ public class baseLibrary
         config.validateRuntimeConfiguration(browser, session, appUrl);
         LOGGER.info("Opening browser={} session={}", browser, session);
         try {
-            driver = browserFactory.openBrowser(browser, session);
+            driver = BrowserFactory.openBrowser(browser, session);
             DRIVER.set(driver);
             driver.manage().timeouts().implicitlyWait(0, TimeUnit.SECONDS);
 

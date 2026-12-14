@@ -27,10 +27,10 @@ import org.testng.Reporter;
 import io.qameta.allure.Allure;
 
 /** TestNG listener for execution logging, failure screenshots, and suite-level summaries. */
-public class testngListner implements ITestListener, ISuiteListener
+public class TestNGListener implements ITestListener, ISuiteListener
 {
     /** Emits suite and screenshot events for debugging. */
-    private static final Logger LOGGER = LoggerFactory.getLogger(testngListner.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(TestNGListener.class);
     /** Records start times independently for concurrently running suites. */
     private final Map<ISuite, Long> suiteStartTimes = new ConcurrentHashMap<ISuite, Long>();
 
@@ -146,7 +146,7 @@ public class testngListner implements ITestListener, ISuiteListener
     /** Captures a uniquely named screenshot and adds it to the active Allure test. */
     private void attachFailureScreenshot(ITestResult result)
     {
-        WebDriver driver = baseLibrary.getDriver();
+        WebDriver driver = BaseLibrary.getDriver();
         if (!(driver instanceof TakesScreenshot)) {
             LOGGER.debug("Skipping screenshot capture because the active driver does not support screenshots");
             return;
