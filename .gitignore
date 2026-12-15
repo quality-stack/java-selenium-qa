@@ -3,4 +3,5 @@
 /screenshots/
 /allure-report/
 /allure-results/
+/.allure/
 /.DS_Store
