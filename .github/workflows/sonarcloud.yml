@@ -62,7 +62,7 @@ jobs:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           BROWSER_HEADLESS: "true"
         run: >
-          mvn -B verify -Pci-reporting org.sonarsource.scanner.maven:sonar-maven-plugin:5.5.0.6356:sonar
+          mvn -B verify -Pci-reporting org.sonarsource.scanner.maven:sonar-maven-plugin:5.8.0.7211:sonar
           -Dsurefire.suiteXmlFile=src/test/resources/suites/testng-framework-suite.xml
           -Dsonar.projectKey=quality-stack_java-selenium-qa
           -Dsonar.organization=quality-stack
