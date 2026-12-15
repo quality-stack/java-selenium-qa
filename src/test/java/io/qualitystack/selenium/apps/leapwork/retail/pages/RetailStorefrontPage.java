@@ -192,9 +192,9 @@ public class RetailStorefrontPage extends BasePage
     /** Opens the details dialog for the named catalog product. */
     public void openProductDetails(String productName)
     {
-        WebElement productCard = waitForClickable(productCard(productName));
-        scrollIntoView(productCard, "product " + productName);
-        click(productCard, "product details for " + productName);
+        By productCardLocator = productCard(productName);
+        scrollIntoView(waitForVisible(productCardLocator), "product " + productName);
+        click(waitForClickable(productCardLocator), "product details for " + productName);
     }
 
     /** Returns the first product heading in the visible catalog. */
@@ -207,10 +207,13 @@ public class RetailStorefrontPage extends BasePage
         return names.get(0);
     }
 
-    /** Builds a locator for a product heading rather than relying on card markup or screen position. */
+    /** Builds a locator for the accessible product card containing the named heading. */
     private By productCard(String productName)
     {
-        return By.xpath("//*[@id='productGrid']//h3[normalize-space()=" + toXPathLiteral(productName) + "]");
+        return By.xpath(
+                "//*[@id='productGrid']/article[@role='button'][.//h3[normalize-space()="
+                        + toXPathLiteral(productName)
+                        + "]]");
     }
 
     /** Escapes a value for use as an XPath string literal. */
