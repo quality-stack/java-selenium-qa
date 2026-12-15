@@ -4,7 +4,6 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
-import org.openqa.selenium.support.ui.ExpectedConditions;
 
 import io.qualitystack.selenium.framework.pages.BasePage;
 
@@ -44,25 +43,26 @@ public class ProductDetailsDialog extends BasePage
     /** Returns the product name displayed in the dialog. */
     public String getProductName()
     {
-        return textOf(getDialog().findElement(By.cssSelector("h2")), "product name");
+        return textOf(findElement(getDialog(), By.cssSelector("h2"), "product name"), "product name");
     }
 
     /** Returns the product description displayed in the dialog. */
     public String getProductDescription()
     {
-        return textOf(getDialog().findElement(By.cssSelector("p")), "product description");
+        return textOf(findElement(getDialog(), By.cssSelector("p"), "product description"), "product description");
     }
 
     /** Returns the product price displayed in the dialog. */
     public String getProductPrice()
     {
-        return textOf(getDialog().findElement(By.cssSelector("strong")), "product price");
+        return textOf(findElement(getDialog(), By.cssSelector("strong"), "product price"), "product price");
     }
 
     /** Adds the displayed product to the shopping cart. */
     public void addToCart()
     {
-        WebElement button = getDialog().findElement(By.xpath(".//button[normalize-space()='Add to cart']"));
+        WebElement button = findElement(
+                getDialog(), By.xpath(".//button[normalize-space()='Add to cart']"), "add to cart button");
         click(button, "add product to cart");
     }
 
@@ -75,6 +75,6 @@ public class ProductDetailsDialog extends BasePage
     /** Waits for the visible product dialog. */
     private WebElement getDialog()
     {
-        return wait.until(ExpectedConditions.visibilityOfElementLocated(PRODUCT_DIALOG));
+        return waitForVisible(PRODUCT_DIALOG);
     }
 }

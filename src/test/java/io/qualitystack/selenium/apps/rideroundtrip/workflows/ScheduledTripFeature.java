@@ -13,8 +13,6 @@ import io.qualitystack.selenium.apps.rideroundtrip.pages.SelectPatientPage;
  */
 public class ScheduledTripFeature
 {
-    /** Driver used to assert the current page title after navigation. */
-    WebDriver driver;
     LoginPage loginpage;
     ScheduledTripsPage stp;
     SelectPatientPage spp;
@@ -24,7 +22,6 @@ public class ScheduledTripFeature
      */
     public ScheduledTripFeature(WebDriver driver)
     {
-        this.driver= driver;
         loginpage = new LoginPage(driver);
         stp = new ScheduledTripsPage(driver);
         spp = new SelectPatientPage(driver);
@@ -38,7 +35,7 @@ public class ScheduledTripFeature
     {
         stp.openBookTrip();
         String exptitle = "Select Patient | RoundTrip";
-        String acttitle = driver.getTitle();
+        String acttitle = stp.getCurrentTitle();
         Assert.assertEquals(exptitle, acttitle);
         Reporter.log("Entered Book Trip",true);
     }

@@ -48,13 +48,13 @@ public class SetupTripFeature
         LOGGER.info("Selecting trip type");
         if("One-Way".equalsIgnoreCase(tripType) || "OneWay".equalsIgnoreCase(tripType))
         {
-            stp.getOnewaybtn().click();
+            stp.selectOneWay();
             LOGGER.debug("Selected one-way trip");
         }
 
         else if ("Round-Trip".equalsIgnoreCase(tripType) || "RoundTrip".equalsIgnoreCase(tripType))
         {
-            stp.getRoundtripbtn().click();
+            stp.selectRoundTrip();
             LOGGER.debug("Selected round-trip");
         }
         else {
@@ -71,7 +71,7 @@ public class SetupTripFeature
         LOGGER.info("Evaluating repeat-trip configuration");
         if(Integer.parseInt(n)>0)
         {
-            stp.getRepeatcheckbox().click();
+            stp.enableRepeats();
             LOGGER.debug("Enabled repeat trip option");
         }
     }
@@ -82,15 +82,15 @@ public class SetupTripFeature
     public void selectPickuploc()
     {
         LOGGER.info("Selecting pickup location");
-        stp.getPickupbtn().click();
-        if(stp.getNoresidencemsg().isDisplayed())
+        stp.openPickupLocations();
+        if(stp.hasNoLocationsMessage())
         {
             LOGGER.info("No pickup locations available in residence tab");
             Reporter.log("No pickup locations are available in Residence Tab");
         }
         else
         {
-            stp.getselectlocation().click();
+            stp.selectLocation();
             LOGGER.debug("Pickup location selected");
             Reporter.log("Pickup location selected");
         }
@@ -102,16 +102,16 @@ public class SetupTripFeature
     public void selectDroploc()
     {
         LOGGER.info("Selecting drop location");
-        stp.getDropbtn().click();
-        stp.getFacilitytab().click();
-        if(stp.getNoresidencemsg().isDisplayed())
+        stp.openDropLocations();
+        stp.openFacilityTab();
+        if(stp.hasNoLocationsMessage())
         {
             LOGGER.info("No drop locations available in facility tab");
             Reporter.log("No drop locations are available in Facility Tab");
         }
         else
         {
-            stp.getselectlocation().click();
+            stp.selectLocation();
             LOGGER.debug("Drop location selected");
             Reporter.log("Drop location selected");
 

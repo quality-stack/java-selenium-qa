@@ -3,14 +3,14 @@ package io.qualitystack.selenium.apps.rideroundtrip.pages;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
-import org.openqa.selenium.support.PageFactory;
 
 import lombok.Getter;
+import io.qualitystack.selenium.framework.pages.BasePage;
 
 /**
  * Page object for the trip-setup form and location selectors.
  */
-public class SetupTripPage
+public class SetupTripPage extends BasePage
 {
     @FindBy(xpath ="//label[@id='one-way-label']//div[1]")
     private @Getter  WebElement onewaybtn;
@@ -56,7 +56,55 @@ public class SetupTripPage
      */
     public SetupTripPage(WebDriver driver)
     {
-        PageFactory.initElements(driver,this);
+        super(driver);
+    }
+
+    /** Selects the one-way trip option. */
+    public void selectOneWay()
+    {
+        click(onewaybtn, "one-way trip option");
+    }
+
+    /** Selects the round-trip option. */
+    public void selectRoundTrip()
+    {
+        click(roundtripbtn, "round-trip option");
+    }
+
+    /** Enables repeat scheduling. */
+    public void enableRepeats()
+    {
+        click(repeatcheckbox, "repeat trips checkbox");
+    }
+
+    /** Opens the pickup location selector. */
+    public void openPickupLocations()
+    {
+        click(pickupbtn, "pickup location selector");
+    }
+
+    /** Opens the drop-off location selector. */
+    public void openDropLocations()
+    {
+        click(dropbtn, "drop-off location selector");
+    }
+
+    /** Opens the facility location tab. */
+    public void openFacilityTab()
+    {
+        click(facilitytab, "facility location tab");
+    }
+
+    /** Returns whether the active location panel has no available locations. */
+    public boolean hasNoLocationsMessage()
+    {
+        return isDisplayedIfPresent(noresidencemsg, "no locations message");
+    }
+
+    /** Selects the currently displayed location. */
+    public void selectLocation()
+    {
+        click(selectlocation, "location result");
     }
 
     public WebElement getOnewaybtn() {

@@ -1,7 +1,6 @@
 package io.qualitystack.selenium.apps.rideroundtrip.workflows;
 
 import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.support.ui.Select;
 
 import io.qualitystack.selenium.apps.rideroundtrip.pages.LoginPage;
 import io.qualitystack.selenium.apps.rideroundtrip.pages.PatientNeedsPage;
@@ -42,44 +41,42 @@ public class TripPaymentFeature
      */
     void selectPayerType(String payerType)
     {
-        Select payerdropdown = new Select(tpp.getPayerType());
-        Select facilityprogram = new Select(tpp.getFacilityProgram());
         if ("Facility".equals(payerType))
         {
-            payerdropdown.selectByIndex(1);
-            facilityprogram.selectByIndex(1);
+            tpp.selectPayerType(1);
+            tpp.selectFacilityProgram(1);
         }
 
         else if ("Medicaid".equals(payerType))
         {
-            payerdropdown.selectByVisibleText("Medicaid");
-            facilityprogram.selectByIndex(1);
-            tpp.getPlanName().sendKeys("Test Plan");
-            tpp.getMedicaidID().sendKeys("1");
-            tpp.getZipcode().sendKeys("76500");
+            tpp.selectPayerType("Medicaid");
+            tpp.selectFacilityProgram(1);
+            tpp.enterPlanName("Test Plan");
+            tpp.enterMedicaidId("1");
+            tpp.enterZipcode("76500");
         }
 
         else if ("Patient".equals(payerType))
         {
-            payerdropdown.selectByVisibleText("Patient");
-            facilityprogram.selectByIndex(1);
-            tpp.getPatientEmail().sendKeys("patient@rideroundtrip.com");
-            tpp.getCardName().sendKeys("Test Patient");
-            tpp.getCardNumber().sendKeys("4242424242424242");
-            tpp.getCardExpiry().sendKeys("0122");
-            tpp.getCardCVC().sendKeys("123");
+            tpp.selectPayerType("Patient");
+            tpp.selectFacilityProgram(1);
+            tpp.enterPatientEmail("patient@rideroundtrip.com");
+            tpp.enterCardName("Test Patient");
+            tpp.enterCardNumber("4242424242424242");
+            tpp.enterCardExpiry("0122");
+            tpp.enterCardCvc("123");
         }
 
         else if ("Private Insurance".equals(payerType))
         {
-            payerdropdown.selectByVisibleText("Private Insurance");
-            facilityprogram.selectByIndex(1);
-            tpp.getCarrier().sendKeys("Test Carrier");
-            tpp.getPlanType().sendKeys("Test Plan");
-            tpp.getInsuranceID().sendKeys("1");
+            tpp.selectPayerType("Private Insurance");
+            tpp.selectFacilityProgram(1);
+            tpp.enterCarrier("Test Carrier");
+            tpp.enterPlanType("Test Plan");
+            tpp.enterInsuranceId("1");
         }
 
-        tpp.getContinuebtn().click();
+        tpp.continueToNextStep();
     }
 
     /**

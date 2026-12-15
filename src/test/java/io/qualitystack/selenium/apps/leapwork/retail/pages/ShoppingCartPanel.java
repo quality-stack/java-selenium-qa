@@ -6,7 +6,6 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
-import org.openqa.selenium.support.ui.ExpectedConditions;
 
 import io.qualitystack.selenium.framework.pages.BasePage;
 
@@ -30,29 +29,31 @@ public class ShoppingCartPanel extends BasePage
     /** Returns the close control after the cart panel is visible. */
     public WebElement getCloseButton()
     {
-        return getCartPanel().findElement(By.xpath(".//button[normalize-space()='Close cart']"));
+        return findElement(getCartPanel(), By.xpath(".//button[normalize-space()='Close cart']"), "close cart button");
     }
 
     /** Returns the subtotal displayed by the cart. */
     public String getSubtotal()
     {
-        List<WebElement> values = getCartPanel().findElements(By.tagName("strong"));
+        List<String> values = visibleTexts(getCartPanel(), By.tagName("strong"));
         if (values.isEmpty()) {
             throw new IllegalStateException("The cart panel does not display a subtotal");
         }
-        return values.get(values.size() - 1).getText().trim();
+        return values.get(values.size() - 1);
     }
 
     /** Checks whether the cart panel contains the named product. */
     public boolean containsProduct(String productName)
     {
-        return getCartPanel().getText().contains(productName);
+        return textOf(getCartPanel(), "shopping cart").contains(productName);
     }
 
     /** Returns the selected quantity for a product in the cart. */
     public int getQuantity(String productName)
     {
-        String quantity = getQuantityControl(productName).findElement(By.tagName("strong")).getText().trim();
+        String quantity = textOf(
+                findElement(getQuantityControl(productName), By.tagName("strong"), "cart quantity"),
+                "cart quantity");
         return Integer.parseInt(quantity);
     }
 
@@ -77,21 +78,23 @@ public class ShoppingCartPanel extends BasePage
     /** Waits for the cart panel to become visible. */
     private WebElement getCartPanel()
     {
-        return wait.until(ExpectedConditions.visibilityOfElementLocated(CART_PANEL));
+        return waitForVisible(CART_PANEL);
     }
 
     /** Locates the quantity control associated with the requested product. */
     private WebElement getQuantityControl(String productName)
     {
         By quantityControl = By.xpath(".//*[@aria-label=" + toXPathLiteral(productName + " quantity") + "]");
-        return getCartPanel().findElement(quantityControl);
+        return findElement(getCartPanel(), quantityControl, "product quantity control");
     }
 
     /** Locates a plus or minus button within one product's quantity control. */
     private WebElement getQuantityButton(String productName, String label)
     {
-        return getQuantityControl(productName).findElement(
-                By.xpath(".//button[normalize-space()=" + toXPathLiteral(label) + "]"));
+        return findElement(
+                getQuantityControl(productName),
+                By.xpath(".//button[normalize-space()=" + toXPathLiteral(label) + "]"),
+                "cart quantity button");
     }
 
     /** Escapes a value for use as an XPath string literal. */

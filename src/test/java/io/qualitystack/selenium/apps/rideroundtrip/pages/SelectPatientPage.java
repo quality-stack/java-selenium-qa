@@ -62,4 +62,10 @@ public class SelectPatientPage extends BasePage
     {
         return isDisplayed(emptyresultmsg, "empty patient search message");
     }
+
+    /** Returns the current URL for navigation assertions without exposing driver calls. */
+    public String getCurrentUrl()
+    {
+        return currentUrl();
+    }
 }

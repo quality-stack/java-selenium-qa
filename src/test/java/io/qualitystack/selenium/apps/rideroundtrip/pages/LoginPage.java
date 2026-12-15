@@ -49,4 +49,10 @@ public class LoginPage extends BasePage
     {
         return isDisplayed(invalidmsg, "invalid login message");
     }
+
+    /** Returns the current page title for login outcome verification. */
+    public String getCurrentTitle()
+    {
+        return currentTitle();
+    }
 }

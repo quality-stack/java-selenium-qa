@@ -18,8 +18,6 @@ public class SelectPatientsFeature
     /** Emits patient-search progress and assertion context. */
     private static final Logger LOGGER = LoggerFactory.getLogger(SelectPatientsFeature.class);
 
-    /** Driver used to inspect navigation state after patient selection. */
-    private final WebDriver driver;
     /** Page object for the scheduled-trips landing page. */
     private final ScheduledTripsPage scheduledTripsPage;
     /** Page object for patient search and selection. */
@@ -30,7 +28,6 @@ public class SelectPatientsFeature
      */
     public SelectPatientsFeature(WebDriver driver)
     {
-        this.driver = driver;
         this.scheduledTripsPage = new ScheduledTripsPage(driver);
         this.selectPatientPage = new SelectPatientPage(driver);
     }
@@ -53,8 +50,8 @@ public class SelectPatientsFeature
         if (ValidationOutcome.VALID == outcome) {
             Assert.assertTrue(selectPatientPage.hasSearchResult(), "Expected a patient search result");
             selectPatientPage.openSearchResult();
-            LOGGER.info("Patient found; current URL {}", driver.getCurrentUrl());
-            Reporter.log("Patinet found: " + driver.getCurrentUrl(), true);
+            LOGGER.info("Patient found after selection");
+            Reporter.log("Patient found", true);
             return;
         }
 

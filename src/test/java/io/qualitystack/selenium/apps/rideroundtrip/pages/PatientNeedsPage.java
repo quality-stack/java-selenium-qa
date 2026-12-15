@@ -3,13 +3,13 @@ package io.qualitystack.selenium.apps.rideroundtrip.pages;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
-import org.openqa.selenium.support.PageFactory;
 import lombok.Getter;
+import io.qualitystack.selenium.framework.pages.BasePage;
 
 /**
  * Page object containing the patient-needs controls shown after trip details are selected.
  */
-public class PatientNeedsPage
+public class PatientNeedsPage extends BasePage
 {
 
 //Selecting vehicle types: ambulatory,wheel chair or stretcher
@@ -189,8 +189,7 @@ public class PatientNeedsPage
     @FindBy(name=("trip[special_instructions]"))
     private @Getter  WebElement driver_instructions;
 
-//Modal elements
-    // driver.switchTo().frame("ModelFrameTitle");
+//Modal elements; use BasePage.switchToFrame(...) when the legacy modal flow is enabled.
     //div[@id='vehicle-type-confirmation']//i[@class='modal-close']
 
 //Book a BLS vehicle button
@@ -247,7 +246,37 @@ public class PatientNeedsPage
      */
     public PatientNeedsPage(WebDriver driver)
     {
-        PageFactory.initElements(driver,this);
+        super(driver);
+    }
+
+    /** Selects the ambulatory vehicle option. */
+    public void selectAmbulatoryVehicle()
+    {
+        click(ambulatory_vehicle, "ambulatory vehicle option");
+    }
+
+    /** Selects the ride-share transportation option. */
+    public void selectLyftRide()
+    {
+        click(lyft_ride, "ride-share option");
+    }
+
+    /** Selects the standard Lyft ride type. */
+    public void selectLyftRideType()
+    {
+        click(ridetype_lyft, "Lyft ride type");
+    }
+
+    /** Selects a trip reason using its zero-based dropdown index. */
+    public void selectTripReason(int index)
+    {
+        selectByIndex(drptripreason, index, "trip reason");
+    }
+
+    /** Enters additional transportation information. */
+    public void enterAdditionalInformation(String information)
+    {
+        type(additional_information, information, "additional trip information");
     }
 
 //Selecting vehicle types: ambulatory,wheel chair or stretcher
