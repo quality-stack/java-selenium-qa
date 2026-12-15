@@ -343,12 +343,12 @@ public abstract class BasePage
         return wait.until(ExpectedConditions.visibilityOfElementLocated(locator));
     }
 
-    /** Scrolls an element into the center of the viewport. */
+    /** Scrolls an element into the center immediately to avoid click races during smooth scrolling. */
     protected void scrollIntoView(WebElement element, String elementName)
     {
         waitForVisible(element);
         ((JavascriptExecutor) driver).executeScript(
-                "arguments[0].scrollIntoView({block: 'center', inline: 'nearest'});", element);
+                "arguments[0].scrollIntoView({block: 'center', inline: 'nearest', behavior: 'instant'});", element);
         logger.debug("Scrolled {} into view", elementName);
     }
 

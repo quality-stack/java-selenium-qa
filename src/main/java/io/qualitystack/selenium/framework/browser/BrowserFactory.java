@@ -159,7 +159,8 @@ public class BrowserFactory
                 break;
             case "chrome":
             default:
-                WebDriverManager.chromedriver().setup();
+                // Refresh resolution so automatic Chrome updates do not leave a stale driver/browser pair.
+                WebDriverManager.chromedriver().clearResolutionCache().setup();
                 LOGGER.info("Resolved ChromeDriver automatically");
                 Reporter.log("Resolved ChromeDriver automatically", true);
                 break;

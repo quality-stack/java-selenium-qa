@@ -5,21 +5,18 @@ Reusable Java Selenium/TestNG framework with centralized configuration, Maven-ma
 ## Current framework highlights
 
 - Uses Maven-managed dependencies only for the active build; the legacy `jarfiles/` bundle is no longer part of the runtime classpath.
-- Packages reusable framework classes in the `java-selenium-qa` JAR; RoundTrip pages and workflows are test examples and are not part of that artifact.
+- Packages reusable framework classes in the `java-selenium-qa` JAR; app-specific demo tests are kept out of that artifact.
 - Centralizes framework settings in `src/test/resources/framework.properties`.
 - Supports configuration overrides through TestNG parameters, Java system properties, environment variables, or the properties file.
-- The RoundTrip test example uses data-driven TestNG flows instead of brittle magic-number or signature-heavy test methods.
-- Keeps its authenticated test base with the RoundTrip example rather than packaging it as framework code.
 - Uses explicit-wait based page interactions in the active page-object layer for more stable browser automation.
 - Adds Allure reporting with TestNG integration and screenshot attachments on failure.
 - Adds automatic browser-driver management, so local ChromeDriver binaries are not required by default.
 - Uses SLF4J for framework logging; a Log4j2 backend is optional so consuming projects can choose their logging setup.
-- Requires JDK 17 to build; compiled classes continue targeting Java 8.
+- Requires JDK 17 to build and targets Java 17.
 
 ## Source layout
 
 - `src/main/java/io/qualitystack/selenium/framework` contains reusable browser, configuration, data, listener, page, and reporting support included in the JAR.
-- `src/test/java/io/qualitystack/selenium/apps/rideroundtrip` contains the RoundTrip example pages, workflows, and scenario tests; these are excluded from the JAR.
 - `src/test/java/io/qualitystack/selenium/apps/leapwork/retail` contains the opt-in Leap & Leash retail demo pages, workflows, and scenario tests; these are excluded from the JAR.
 - App-specific examples stay under test sources; separately distributed app examples can use their own Maven modules.
 - Framework tests mirror their corresponding framework packages under `src/test/java`.
@@ -66,29 +63,17 @@ To publish a release, set the POM version to a non-SNAPSHOT release such as `0.1
 
 ## Default execution
 
-The default suite runs the public RedBus search flow and framework utility tests:
+The default suite runs framework utility and reliability tests without launching an application browser:
 
 ```bash
 mvn test
 ```
 
-Run the full suite explicitly:
-
-```bash
-mvn -B "-Dsurefire.suiteXmlFile=src/test/resources/suites/testng-suite.xml" test
-```
-
-On Windows, the same regression suite can be launched with `scripts/run-regression-tests.bat`.
+On Windows, the same framework-only suite can be launched with `scripts/run-regression-tests.bat`.
 
 Allure result files are written to `target/allure-results`.
 
 Local `mvn test` runs do not automatically trigger the CI reporting/email pipeline.
-
-Run only framework utility and reliability tests, without launching the live RedBus flow:
-
-```bash
-mvn -B "-Dsurefire.suiteXmlFile=src/test/resources/suites/testng-framework-suite.xml" test
-```
 
 The Leap & Leash retail demo suite is opt-in and runs against a public external site. It is not part of the default suite or framework-health CI job. Run it explicitly when the demo is available:
 
@@ -197,29 +182,16 @@ The repository includes these GitHub Actions workflows:
 You can override any value with Java system properties:
 
 ```bash
-mvn test -Dapp.url=https://example.com -Dbrowser=firefox -Dbus.source=Pune -Dbus.destination=Mumbai
+mvn test -Dapp.url=https://example.com -Dbrowser=firefox
 ```
 
-For app-specific flows like login, patient search, and trip booking, set the relevant values in `src/test/resources/framework.properties` or pass them with `-D...`.
+For an app-specific flow, set its configuration in the app's test data or pass the relevant values with `-D...`.
 
 ## Key configuration values
 
 - `browser`
 - `session.type`
 - `app.url`
-- `app.username`
-- `app.password`
-- `app.expectedTitle`
-- `invalid.username`
-- `invalid.password`
-- `patients.valid.name`
-- `patients.invalid.name`
-- `trip.patient.name`
-- `trip.type`
-- `trip.repeats`
-- `trip.transport.type`
-- `bus.source`
-- `bus.destination`
 
 ## Notes
 
@@ -229,4 +201,4 @@ For app-specific flows like login, patient search, and trip booking, set the rel
 - If you want to force a specific local binary instead, set `driver.chrome.path`, `driver.edge.path`, `driver.firefox.path`, or `driver.ie.path`.
 - You can disable auto-management with `driver.auto.manage=false`.
 - The active Eclipse classpath no longer depends on the deleted `jarfiles/` folder.
-- If required app-specific values are missing, those tests are skipped instead of failing for configuration reasons.
+- App-specific demo suites are opt-in and should be run only when their target application is available.
