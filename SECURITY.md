@@ -2,14 +2,16 @@
 
 ## Supported Versions
 
-This project does not currently publish versioned releases. Security fixes are
-made against the latest code on the `main` branch. Other branches, forks, and
-older commits are not guaranteed to receive security updates.
+Security fixes are made against the latest code on the `main` branch and are
+included in a subsequent versioned release. Only the latest published release
+is supported; older releases, other branches, forks, and commits are not
+guaranteed to receive security updates.
 
 | Version | Supported |
 | --- | --- |
-| Latest `main` | Yes |
-| Other branches and commits | No guarantee |
+| `0.1.0` (latest release) | Yes |
+| `main` (unreleased changes) | Yes |
+| Older releases, branches, and commits | No guarantee |
 
 ## Reporting a Vulnerability
 
