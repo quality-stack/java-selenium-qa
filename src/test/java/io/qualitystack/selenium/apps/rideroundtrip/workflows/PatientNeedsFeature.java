@@ -1,7 +1,6 @@
 package io.qualitystack.selenium.apps.rideroundtrip.workflows;
 
 import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.support.ui.Select;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -47,14 +46,13 @@ public class PatientNeedsFeature
     public void selectVehicleType(String vehicleType)
     {
         LOGGER.info("Selecting vehicle type for patient-needs step");
-        Select tripreason = new Select(pnp.getdrptripreason());
         if("Lyft".equalsIgnoreCase(vehicleType))
         {
-            pnp.getAmbulatory_vehicle().click();
-            pnp.getlyft_ride().click();
-            pnp.getridetype_lyft().click();
-            tripreason.selectByIndex(2);
-            pnp.getadditional_information().sendKeys("This ride is being booked by Test Automation");
+            pnp.selectAmbulatoryVehicle();
+            pnp.selectLyftRide();
+            pnp.selectLyftRideType();
+            pnp.selectTripReason(2);
+            pnp.enterAdditionalInformation("This ride is being booked by Test Automation");
             LOGGER.debug("Configured ambulatory Lyft ride options");
 //			pnp.get
         }

@@ -55,4 +55,10 @@ public class ScheduledTripsPage extends BasePage
     {
         click(booktripbtn, "book trip button");
     }
+
+    /** Returns the current page title for navigation assertions. */
+    public String getCurrentTitle()
+    {
+        return currentTitle();
+    }
 }

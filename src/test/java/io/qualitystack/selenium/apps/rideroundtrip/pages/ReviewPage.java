@@ -3,14 +3,14 @@ package io.qualitystack.selenium.apps.rideroundtrip.pages;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
-import org.openqa.selenium.support.PageFactory;
 
 import lombok.Getter;
+import io.qualitystack.selenium.framework.pages.BasePage;
 
 /**
  * Page object for the booking-review and confirmation screen.
  */
-public class ReviewPage
+public class ReviewPage extends BasePage
 {
     @FindBy(xpath = "/html[1]/body[1]/div[1]/form[1]/div[7]/div[1]/div[2]/div[1]/div[1]/div[2]/h2[1]")
     private @Getter WebElement verifyIcon;
@@ -30,7 +30,7 @@ public class ReviewPage
      */
     public ReviewPage(WebDriver driver)
     {
-        PageFactory.initElements(driver,this);
+        super(driver);
     }
 
 }

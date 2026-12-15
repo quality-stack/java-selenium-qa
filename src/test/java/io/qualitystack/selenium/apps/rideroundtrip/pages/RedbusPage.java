@@ -53,4 +53,24 @@ public class RedbusPage extends BasePage {
             this.selectFirst = selectFirst;
         }
 
+        /** Enters an origin city using the shared visible-field interaction. */
+        public void enterSource(String source) {
+            type(From, source, "RedBus origin");
+        }
+
+        /** Enters a destination city using the shared visible-field interaction. */
+        public void enterDestination(String destination) {
+            type(To, destination, "RedBus destination");
+        }
+
+        /** Selects the first city suggestion. */
+        public void selectFirstSuggestion() {
+            click(selectFirst, "first city suggestion");
+        }
+
+        /** Submits the search form. */
+        public void submitSearch() {
+            click(searchBtn, "RedBus search button");
+        }
+
 }

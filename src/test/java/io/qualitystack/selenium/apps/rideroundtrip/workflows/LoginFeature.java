@@ -18,8 +18,6 @@ public class LoginFeature
     /** Emits login-flow progress and assertion context. */
     private static final Logger LOGGER = LoggerFactory.getLogger(LoginFeature.class);
 
-    /** Driver used to read browser state after login actions complete. */
-    private final WebDriver driver;
     /** Page object used to interact with the login form. */
     private final LoginPage loginpage;
 
@@ -28,7 +26,6 @@ public class LoginFeature
      */
     public LoginFeature(WebDriver driver)
     {
-        this.driver = driver;
         this.loginpage = new LoginPage(driver);
     }
 
@@ -49,7 +46,7 @@ public class LoginFeature
         if (ValidationOutcome.VALID == outcome) {
             String expectedTitle = FrameworkConfig.getInstance()
                     .resolve("app.expectedTitle", "", "Scheduled Trips | RoundTrip");
-            String actualTitle = driver.getTitle();
+            String actualTitle = loginpage.getCurrentTitle();
             Assert.assertEquals(actualTitle, expectedTitle, "Unexpected page title after valid login");
             LOGGER.info("Valid login verified with title {}", actualTitle);
             Reporter.log("valid login verified", true);

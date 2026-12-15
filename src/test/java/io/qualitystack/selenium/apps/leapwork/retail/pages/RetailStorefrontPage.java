@@ -1,17 +1,13 @@
 package io.qualitystack.selenium.apps.leapwork.retail.pages;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.openqa.selenium.By;
-import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.Keys;
 import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
-import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.Select;
 
 import io.qualitystack.selenium.framework.pages.BasePage;
 
@@ -40,7 +36,7 @@ public class RetailStorefrontPage extends BasePage
     @FindBy(id = "cartButton")
     private WebElement cartButton;
 
-    /** Product cards are buttons containing their product heading. */
+    /** Product headings displayed inside the catalog grid. */
     private static final By PRODUCT_HEADINGS = By.cssSelector("#productGrid h3");
 
     /**
@@ -84,8 +80,7 @@ public class RetailStorefrontPage extends BasePage
     /** Returns the current search text. */
     public String getSearchTerm()
     {
-        String value = getSearchInput().getAttribute("value");
-        return value == null ? "" : value;
+        return valueOf(getSearchInput(), "product search");
     }
 
     /** Sets the catalog search text through the shared interaction helper. */
@@ -93,8 +88,8 @@ public class RetailStorefrontPage extends BasePage
     {
         if (searchTerm == null || searchTerm.trim().isEmpty()) {
             WebElement input = getSearchInput();
-            input.sendKeys(Keys.chord(Keys.CONTROL, "a"), Keys.BACK_SPACE);
-            wait.until(ExpectedConditions.visibilityOfElementLocated(PRODUCT_HEADINGS));
+            pressKeys(input, "product search", Keys.chord(Keys.CONTROL, "a"), Keys.BACK_SPACE);
+            waitForVisible(PRODUCT_HEADINGS);
             logger.debug("Cleared product search");
             return;
         }
@@ -116,13 +111,13 @@ public class RetailStorefrontPage extends BasePage
     /** Returns the currently selected category. */
     public String getSelectedCategory()
     {
-        return new Select(getCategoryFilter()).getFirstSelectedOption().getText().trim();
+        return selectedOptionText(getCategoryFilter(), "category filter");
     }
 
     /** Sets the catalog category by its visible label. */
     public void setSelectedCategory(String category)
     {
-        new Select(getCategoryFilter()).selectByVisibleText(category);
+        selectByVisibleText(getCategoryFilter(), category, "category filter");
         logger.debug("Selected catalog category {}", category);
     }
 
@@ -141,13 +136,13 @@ public class RetailStorefrontPage extends BasePage
     /** Returns the currently selected sort order. */
     public String getSelectedSortOrder()
     {
-        return new Select(getSortSelect()).getFirstSelectedOption().getText().trim();
+        return selectedOptionText(getSortSelect(), "sort selector");
     }
 
     /** Sets the catalog sort order by its visible label. */
     public void setSelectedSortOrder(String sortOrder)
     {
-        new Select(getSortSelect()).selectByVisibleText(sortOrder);
+        selectByVisibleText(getSortSelect(), sortOrder, "sort selector");
         logger.debug("Selected catalog sort order {}", sortOrder);
     }
 
@@ -179,13 +174,7 @@ public class RetailStorefrontPage extends BasePage
     /** Returns the names of currently visible product cards. */
     public List<String> getVisibleProductNames()
     {
-        List<String> names = new ArrayList<String>();
-        for (WebElement heading : driver.findElements(PRODUCT_HEADINGS)) {
-            if (heading.isDisplayed()) {
-                names.add(heading.getText().trim());
-            }
-        }
-        return names;
+        return visibleTexts(PRODUCT_HEADINGS);
     }
 
     /** Returns the number of currently visible product cards. */
@@ -203,10 +192,8 @@ public class RetailStorefrontPage extends BasePage
     /** Opens the details dialog for the named catalog product. */
     public void openProductDetails(String productName)
     {
-        WebElement productCard = wait.until(ExpectedConditions.elementToBeClickable(productCard(productName)));
-        ((JavascriptExecutor) driver).executeScript(
-                "arguments[0].scrollIntoView({block: 'center', inline: 'nearest', behavior: 'instant'});",
-                productCard);
+        WebElement productCard = waitForClickable(productCard(productName));
+        scrollIntoView(productCard, "product " + productName);
         click(productCard, "product details for " + productName);
     }
 

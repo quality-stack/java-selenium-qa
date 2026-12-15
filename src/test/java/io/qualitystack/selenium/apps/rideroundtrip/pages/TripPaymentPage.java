@@ -3,14 +3,14 @@ package io.qualitystack.selenium.apps.rideroundtrip.pages;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
-import org.openqa.selenium.support.PageFactory;
 
 import lombok.Getter;
+import io.qualitystack.selenium.framework.pages.BasePage;
 
 /**
  * Page object for payer selection and payment details.
  */
-public class TripPaymentPage
+public class TripPaymentPage extends BasePage
 {
     @FindBy(xpath ="//p[contains(text(),'You selected a Lyft for this trip. The payer type')]")
     private @Getter  WebElement lyftMessage;
@@ -53,7 +53,97 @@ public class TripPaymentPage
      */
     public TripPaymentPage(WebDriver driver)
     {
-        PageFactory.initElements(driver,this);
+        super(driver);
+    }
+
+    /** Selects a payer option by its visible label. */
+    public void selectPayerType(String payerType)
+    {
+        selectByVisibleText(this.payerType, payerType, "payer type");
+    }
+
+    /** Selects a payer option by its zero-based index. */
+    public void selectPayerType(int index)
+    {
+        selectByIndex(this.payerType, index, "payer type");
+    }
+
+    /** Selects the facility program by its zero-based index. */
+    public void selectFacilityProgram(int index)
+    {
+        selectByIndex(facilityProgram, index, "facility program");
+    }
+
+    /** Enters the configured Medicaid plan name. */
+    public void enterPlanName(String value)
+    {
+        type(planName, value, "plan name");
+    }
+
+    /** Enters the Medicaid identifier. */
+    public void enterMedicaidId(String value)
+    {
+        type(medicaidID, value, "Medicaid identifier");
+    }
+
+    /** Enters the payer ZIP code. */
+    public void enterZipcode(String value)
+    {
+        type(zipcode, value, "payer ZIP code");
+    }
+
+    /** Enters the patient email used by the payment form. */
+    public void enterPatientEmail(String value)
+    {
+        type(patientEmail, value, "patient email");
+    }
+
+    /** Enters the payment cardholder name. */
+    public void enterCardName(String value)
+    {
+        type(cardName, value, "payment cardholder name");
+    }
+
+    /** Enters the payment card number without logging its value. */
+    public void enterCardNumber(String value)
+    {
+        type(cardNumber, value, "payment card number");
+    }
+
+    /** Enters the payment card expiration without logging its value. */
+    public void enterCardExpiry(String value)
+    {
+        type(cardExpiry, value, "payment card expiration");
+    }
+
+    /** Enters the payment card security code without logging its value. */
+    public void enterCardCvc(String value)
+    {
+        type(cardCVC, value, "payment card security code");
+    }
+
+    /** Enters the insurance carrier. */
+    public void enterCarrier(String value)
+    {
+        type(carrier, value, "insurance carrier");
+    }
+
+    /** Enters the insurance plan type. */
+    public void enterPlanType(String value)
+    {
+        type(planType, value, "insurance plan type");
+    }
+
+    /** Enters the private insurance identifier. */
+    public void enterInsuranceId(String value)
+    {
+        type(insuranceID, value, "insurance identifier");
+    }
+
+    /** Continues from payer and payment details. */
+    public void continueToNextStep()
+    {
+        click(continuebtn, "continue payment button");
     }
 
 

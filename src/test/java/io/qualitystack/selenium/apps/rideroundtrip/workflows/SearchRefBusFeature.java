@@ -11,8 +11,6 @@ import io.qualitystack.selenium.apps.rideroundtrip.pages.RedbusPage;
 public class SearchRefBusFeature {
     /** Emits RedBus search-flow progress for debugging. */
     private static final Logger LOGGER = LoggerFactory.getLogger(SearchRefBusFeature.class);
-    /** Driver used by the RedBus search interactions. */
-    WebDriver driver;
     /** Page object for the RedBus search form. */
     RedbusPage redbusPage;
 
@@ -21,7 +19,6 @@ public class SearchRefBusFeature {
      */
     public SearchRefBusFeature(WebDriver driver)
     {
-        this.driver= driver;
         redbusPage = new RedbusPage(driver);
     }
 
@@ -30,10 +27,7 @@ public class SearchRefBusFeature {
      */
     public void enterSource(String source) {
         LOGGER.info("Entering source city for RedBus search");
-        redbusPage.getFrom().isDisplayed();
-        redbusPage.getFrom().click();
-        redbusPage.getFrom().clear();
-        redbusPage.getFrom().sendKeys(source);
+        redbusPage.enterSource(source);
         LOGGER.debug("Source field populated");
     }
 
@@ -42,8 +36,7 @@ public class SearchRefBusFeature {
      */
     public void selectSource() {
         LOGGER.info("Selecting source suggestion for RedBus search");
-        redbusPage.getSelectFirst().isDisplayed();
-        redbusPage.getSelectFirst().click();
+        redbusPage.selectFirstSuggestion();
         LOGGER.debug("Source suggestion selected");
     }
 
@@ -52,10 +45,7 @@ public class SearchRefBusFeature {
      */
     public void enterDestination(String destination) {
         LOGGER.info("Entering destination city for RedBus search");
-        redbusPage.getTo().isDisplayed();
-        redbusPage.getTo().click();
-        redbusPage.getTo().clear();
-        redbusPage.getTo().sendKeys(destination);
+        redbusPage.enterDestination(destination);
         LOGGER.debug("Destination field populated");
     }
 
@@ -64,8 +54,7 @@ public class SearchRefBusFeature {
      */
     public void selectDestination() {
         LOGGER.info("Selecting destination suggestion for RedBus search");
-        redbusPage.getSelectFirst().isDisplayed();
-        redbusPage.getSelectFirst().click();
+        redbusPage.selectFirstSuggestion();
         LOGGER.debug("Destination suggestion selected");
     }
 
@@ -74,8 +63,7 @@ public class SearchRefBusFeature {
      */
     public void clickSearch() {
         LOGGER.info("Submitting RedBus search");
-        redbusPage.getSearchBtn().isDisplayed();
-        redbusPage.getSearchBtn().click();
+        redbusPage.submitSearch();
         LOGGER.debug("RedBus search button clicked");
     }
 
