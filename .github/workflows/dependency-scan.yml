@@ -2,6 +2,9 @@ name: Dependency Scan
 
 on:
   pull_request:
+  push:
+    branches:
+      - main
   schedule:
     - cron: "0 3 * * 1"
   workflow_dispatch:
@@ -41,17 +44,22 @@ jobs:
         run: |
           set -euo pipefail
 
-          if [[ -z "${NVD_API_KEY:-}" ]]; then
-            echo "::error::NVD_API_KEY is missing. Add it as a GitHub Actions repository secret before running Dependency-Check."
-            exit 1
+          args=(
+            -B
+            -DskipTests
+            org.owasp:dependency-check-maven:12.2.1:check
+            "-DdataDirectory=${DC_DATA_DIR}"
+            -Dformats=HTML,JSON,SARIF
+            -DfailBuildOnCVSS=7.0
+          )
+
+          if [[ -n "${NVD_API_KEY:-}" ]]; then
+            args+=("-DnvdApiKey=${NVD_API_KEY}")
+          else
+            echo "::warning::NVD_API_KEY is not set; Dependency-Check will use unauthenticated NVD access and may run more slowly."
           fi
 
-          mvn -B -DskipTests \
-            org.owasp:dependency-check-maven:12.2.1:check \
-            -DdataDirectory="${DC_DATA_DIR}" \
-            -Dformats=HTML,JSON,SARIF \
-            -DfailBuildOnCVSS=11 \
-            -DnvdApiKey="${NVD_API_KEY}"
+          mvn "${args[@]}"
 
       - name: Upload dependency reports
         uses: actions/upload-artifact@v4
