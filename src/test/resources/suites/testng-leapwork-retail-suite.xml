@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "http://testng.org/testng-1.0.dtd">
+<suite name="Leapwork Retail Demo">
+  <listeners>
+    <listener class-name="io.qualitystack.selenium.framework.listener.TestNGListener"/>
+    <listener class-name="org.testng.reporters.EmailableReporter2"/>
+  </listeners>
+
+  <test name="Leap and Leash Retail Scenarios">
+    <parameter name="browsername" value="chrome"/>
+    <parameter name="type" value="normal"/>
+    <parameter name="url" value="https://demoapps.leapwork.ai/retail/"/>
+    <classes>
+      <class name="io.qualitystack.selenium.apps.leapwork.retail.RetailCatalogTest"/>
+      <class name="io.qualitystack.selenium.apps.leapwork.retail.RetailCartTest"/>
+    </classes>
+  </test>
+</suite>

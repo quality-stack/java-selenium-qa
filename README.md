@@ -20,7 +20,8 @@ Reusable Java Selenium/TestNG framework with centralized configuration, Maven-ma
 
 - `src/main/java/io/qualitystack/selenium/framework` contains reusable browser, configuration, data, listener, page, and reporting support included in the JAR.
 - `src/test/java/io/qualitystack/selenium/apps/rideroundtrip` contains the RoundTrip example pages, workflows, and scenario tests; these are excluded from the JAR.
-- Future app-specific tests can live under `src/test/java/io/qualitystack/selenium/apps/leap` and `src/test/java/io/qualitystack/selenium/apps/leash`; separately distributed app examples can use their own Maven modules.
+- `src/test/java/io/qualitystack/selenium/apps/leapwork/retail` contains the opt-in Leap & Leash retail demo pages, workflows, and scenario tests; these are excluded from the JAR.
+- App-specific examples stay under test sources; separately distributed app examples can use their own Maven modules.
 - Framework tests mirror their corresponding framework packages under `src/test/java`.
 - `framework.properties` and `log4j2.xml` under test resources configure this repository's tests and are not bundled. Consuming projects provide their own configuration and logging backend.
 
@@ -87,6 +88,12 @@ Run only framework utility and reliability tests, without launching the live Red
 
 ```bash
 mvn -B "-Dsurefire.suiteXmlFile=src/test/resources/suites/testng-framework-suite.xml" test
+```
+
+The Leap & Leash retail demo suite is opt-in and runs against a public external site. It is not part of the default suite or framework-health CI job. Run it explicitly when the demo is available:
+
+```bash
+mvn -B "-Dsurefire.suiteXmlFile=src/test/resources/suites/testng-leapwork-retail-suite.xml" test
 ```
 
 ## Build quality gates
